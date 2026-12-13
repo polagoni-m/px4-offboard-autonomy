@@ -52,7 +52,7 @@ The MPC solved 100 % of its QPs in every run (`mpc_solved_fraction` in `runs_sum
 
 In the geofence run, the vehicle's farthest point was x = 9.32 m (the fence plus 0.32 m of overshoot while braking from mission speed). All three runs end in the controller state `ABORTED`, which means "the vehicle disarmed before the mission completed".
 
-**Integration test** (`launch_testing`, headless SITL: takeoff to 2.5 m, hover 5 s, land): passed in 35 s locally. Transcript: [`results/sitl_integration_test.txt`](results/sitl_integration_test.txt).
+**Integration test** (`launch_testing`, headless SITL: takeoff to 2.5 m, hover 5 s, land): passes natively in 35 s ([`results/sitl_integration_test.txt`](results/sitl_integration_test.txt)). It also passes inside the Docker image ([`results/docker_smoke_test.txt`](results/docker_smoke_test.txt)). That image is 4.27 GB on disk (935 MB compressed) and takes 36 min to build from a cold cache with 4 compile jobs.
 
 ## Architecture
 
@@ -267,7 +267,7 @@ The recorder logs `time.monotonic()` for the same reason: setpoint-period statis
 - **Obstacle handling is validation, not avoidance.** Trajectories are checked against cylinder obstacles and rejected if too close. There is no replanning and no perception.
 - **The MPC model is a per-axis linear lag.** Dead time and axis coupling are ignored. τ is a tuning value, not an identified parameter (see above). The MPC also tracks takeoff worse than the feed-forward baseline.
 - **N = 5 seeds** per controller on one mission. The differences between controllers are far larger than the run-to-run spread, but this is one trajectory, not a benchmark suite.
-- **CI** runs the SITL smoke test inside Docker on a GitHub-hosted runner. The evaluation batch (≈ 20 min of simulation) runs locally only.
+- **CI scope.** One job builds the workspace in `ros:jazzy` and runs lint and unit tests. A second job builds the Docker image (PX4 compiled from source, cached between runs with the GitHub Actions cache) and runs the headless SITL smoke test in it. The evaluation batch (≈ 20 min of simulation) is not run in CI. Its outputs are committed under `results/`.
 
 ## Next steps
 

@@ -1,0 +1,18 @@
+# docker build -f docker/Dockerfile -t px4-offboard-autonomy:local .   (BUILD_JOBS=4, cold cache)
+build wall time: 35m55s (WSL2, Ryzen 5 8645HS)
+
+# docker image ls
+IMAGE                         ID             DISK USAGE   CONTENT SIZE   EXTRA
+px4-offboard-autonomy:local   c58b6dba8c98       4.27GB          935MB        
+
+# docker run --rm --shm-size=512m px4-offboard-autonomy:local smoke-test   (wall 42.7 s)
+[test] controller state -> PREFLIGHT
+[test] controller state -> OFFBOARD_REQUEST
+[test] controller state -> ARMING
+[test] controller state -> TAKEOFF
+[test] controller state -> LANDING
+[test] controller state -> COMPLETE
+Ran 1 test in 34.500s
+OK
+Ran 1 test in 0.000s
+OK
