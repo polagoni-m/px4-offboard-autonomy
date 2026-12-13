@@ -1,0 +1,107 @@
+# ros2 topic info -v, captured during a SITL run (PX4 v1.16.2, XRCE-DDS agent v2.4.3)
+=== /fmu/out/vehicle_status_v1
+Node name: _CREATED_BY_BARE_DDS_APP_
+Node namespace: _CREATED_BY_BARE_DDS_APP_
+Topic type: px4_msgs/msg/VehicleStatus
+Topic type hash: INVALID
+Endpoint type: PUBLISHER
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: TRANSIENT_LOCAL
+Node name: offboard_controller
+Node namespace: /
+Topic type: px4_msgs/msg/VehicleStatus
+Topic type hash: RIHS01_828bddbb7d4c2aa6ad93757955f6893be1ec5d8f11885ec7715bcdd76b5226c9
+Endpoint type: SUBSCRIPTION
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+Node name: run_recorder
+Node namespace: /
+Topic type: px4_msgs/msg/VehicleStatus
+Topic type hash: RIHS01_828bddbb7d4c2aa6ad93757955f6893be1ec5d8f11885ec7715bcdd76b5226c9
+Endpoint type: SUBSCRIPTION
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+=== /fmu/out/vehicle_local_position
+Node name: _CREATED_BY_BARE_DDS_APP_
+Node namespace: _CREATED_BY_BARE_DDS_APP_
+Topic type: px4_msgs/msg/VehicleLocalPosition
+Topic type hash: INVALID
+Endpoint type: PUBLISHER
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: TRANSIENT_LOCAL
+Node name: offboard_controller
+Node namespace: /
+Topic type: px4_msgs/msg/VehicleLocalPosition
+Topic type hash: RIHS01_690ad535169297241c696494adbd98bbdc45566645026fe7963513a29a1bf144
+Endpoint type: SUBSCRIPTION
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+=== /fmu/in/trajectory_setpoint
+Node name: offboard_controller
+Node namespace: /
+Topic type: px4_msgs/msg/TrajectorySetpoint
+Topic type hash: RIHS01_9a7deb0cb7db5e52b441169a284b90188c4efdf06b302d55cb1db33ca0358c1a
+Endpoint type: PUBLISHER
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+Node name: _CREATED_BY_BARE_DDS_APP_
+Node namespace: _CREATED_BY_BARE_DDS_APP_
+Topic type: px4_msgs/msg/TrajectorySetpoint
+Topic type hash: INVALID
+Endpoint type: SUBSCRIPTION
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+Node name: run_recorder
+Node namespace: /
+Topic type: px4_msgs/msg/TrajectorySetpoint
+Topic type hash: RIHS01_9a7deb0cb7db5e52b441169a284b90188c4efdf06b302d55cb1db33ca0358c1a
+Endpoint type: SUBSCRIPTION
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+=== /fmu/in/offboard_control_mode
+Node name: offboard_controller
+Node namespace: /
+Topic type: px4_msgs/msg/OffboardControlMode
+Topic type hash: RIHS01_e87463f252f320d2f197d1feadd643b8645e5ef53a2b158dccfdf11372e00f9f
+Endpoint type: PUBLISHER
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+Node name: _CREATED_BY_BARE_DDS_APP_
+Node namespace: _CREATED_BY_BARE_DDS_APP_
+Topic type: px4_msgs/msg/OffboardControlMode
+Topic type hash: INVALID
+Endpoint type: SUBSCRIPTION
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+=== /fmu/in/vehicle_command
+Node name: offboard_controller
+Node namespace: /
+Topic type: px4_msgs/msg/VehicleCommand
+Topic type hash: RIHS01_1f0ab537807e2e20e04826633ea2c52e5431bea8eb0187152ff23bd07f1dd30b
+Endpoint type: PUBLISHER
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+Node name: _CREATED_BY_BARE_DDS_APP_
+Node namespace: _CREATED_BY_BARE_DDS_APP_
+Topic type: px4_msgs/msg/VehicleCommand
+Topic type hash: INVALID
+Endpoint type: SUBSCRIPTION
+  Reliability: BEST_EFFORT
+  History (Depth): UNKNOWN
+  Durability: VOLATILE
+=== ros2 topic hz /fmu/out/vehicle_local_position (10 s)
+average rate: 100.029
+	min: 0.007s max: 0.013s std dev: 0.00206s window: 705
+average rate: 100.024
+	min: 0.007s max: 0.013s std dev: 0.00206s window: 805

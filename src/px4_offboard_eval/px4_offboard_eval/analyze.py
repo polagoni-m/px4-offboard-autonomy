@@ -43,6 +43,7 @@ TABLE_KEYS = [
     'setpoint_mean_rate_hz', 'setpoint_std_period_ms', 'setpoint_p99_abs_dev_ms',
     'setpoint_max_period_ms', 'loop_period_std_ms', 'loop_period_p99_abs_dev_ms',
     'latency_median_ms', 'latency_p99_ms', 'latency_sync_outlier_fraction',
+    'latency_sync_valid',
     'command_rtt_median_ms', 'command_rtt_max_ms',
     'mpc_solve_mean_ms', 'mpc_solve_p99_ms', 'mpc_solve_max_ms',
 ]
@@ -101,6 +102,9 @@ def controller_table(summaries, out_dir):
         'Max gap [ms]': ms('setpoint_max_period_ms', 1),
         'Loop period std [ms]': ms('loop_period_std_ms', 2),
         'Latency median / p99 [ms]': pair('latency_median_ms', 'latency_p99_ms', 2),
+        'Runs with usable time sync': agg.apply(
+            lambda r: f"{int(round(r['latency_sync_valid_mean'] * r['runs']))}/{r['runs']}",
+            axis=1),
         'Latency samples excluded (time-sync)': ms('latency_sync_outlier_fraction', 3),
         'Command RTT median / max [ms]': pair('command_rtt_median_ms', 'command_rtt_max_ms', 1),
         'MPC solve mean / p99 [ms]': pair('mpc_solve_mean_ms', 'mpc_solve_p99_ms', 3),
@@ -215,7 +219,10 @@ def plot_runs(nominal, out_dir):
         lat, per = [], []
         for _, data in by_ctrl[c]:
             s = data['status'].drop_duplicates(subset=['px4_ts_us'])
-            lat.append(s.loc[s['px4_ts_us'] > 0, 'latency_ms'].to_numpy())
+            run_lat = s.loc[s['px4_ts_us'] > 0, 'latency_ms'].to_numpy()
+            kept, _ = metrics.filter_sync_outliers(run_lat)
+            if metrics.sync_valid(metrics.latency_stats(kept)):
+                lat.append(run_lat)
             sp = data['setpoints']
             if not sp.empty:
                 per.append(np.diff(np.sort(sp['recv_time_s'].to_numpy())) * 1e3)
@@ -229,7 +236,7 @@ def plot_runs(nominal, out_dir):
             axes[1].hist(per[per < 60], bins=120, alpha=0.5, color=COLORS[c], label=c,
                          density=True)
     axes[0].set_xlabel('vehicle_local_position: node receipt - PX4 timestamp [ms]')
-    axes[0].set_title('Message latency (SIL, WSL2 laptop; <= p99.5 shown)')
+    axes[0].set_title('Latency (SIL, WSL2; runs with usable sync, <= p99.5)')
     axes[1].set_xlabel('trajectory_setpoint inter-arrival at recorder [ms]')
     axes[1].set_title('Setpoint stream period (nominal 20 ms)')
     for a in axes:

@@ -1,0 +1,13 @@
+2: [test] controller state -> PREFLIGHT
+2: [offboard_controller-3] [INFO] [1797127084.515632689] [offboard_controller]: PREFLIGHT -> OFFBOARD_REQUEST: preflight checks passed
+2: [test] controller state -> OFFBOARD_REQUEST
+2: [offboard_controller-3] [INFO] [1797127085.575591414] [offboard_controller]: OFFBOARD_REQUEST -> ARMING: PX4 in OFFBOARD
+2: [test] controller state -> ARMING
+2: [offboard_controller-3] [INFO] [1797127085.595688015] [offboard_controller]: ARMING -> TAKEOFF: armed
+2: [test] controller state -> TAKEOFF
+2: [offboard_controller-3] [INFO] [1797127096.355619861] [offboard_controller]: TAKEOFF -> LANDING: hover complete (no mission)
+2: [test] controller state -> LANDING
+2: [offboard_controller-3] [INFO] [1797127105.542866519] [offboard_controller]: LANDING -> COMPLETE: landed and disarmed
+2: [test] controller state -> COMPLETE
+2: Ran 1 test in 33.850s
+2: Ran 1 test in 0.000s

@@ -1,0 +1,37 @@
+{
+  "runs_used": 5,
+  "model": "v' = (u(t-d) - v)/tau",
+  "x": {
+    "tau_s_mean": 0.13599999999999998,
+    "tau_s_std": 0.00489897948556636,
+    "rmse_mps_mean": 0.0441043667486431,
+    "delay_steps_median": 25,
+    "sample_period_s": 0.01999975600028847,
+    "delay_s_median": 0.4999939000072118,
+    "r2_mean": 0.9987718615630984,
+    "no_delay_tau_s_mean": 0.618,
+    "no_delay_rmse_mps_mean": 0.07934070830633062
+  },
+  "y": {
+    "tau_s_mean": 0.22999999999999993,
+    "tau_s_std": 0.006324555320336764,
+    "rmse_mps_mean": 0.028415870667236998,
+    "delay_steps_median": 19,
+    "sample_period_s": 0.01999975600028847,
+    "delay_s_median": 0.37999536400548095,
+    "r2_mean": 0.9988230561406753,
+    "no_delay_tau_s_mean": 0.598,
+    "no_delay_rmse_mps_mean": 0.03997487329589075
+  },
+  "z": {
+    "tau_s_mean": 0.02,
+    "tau_s_std": 0.0,
+    "rmse_mps_mean": 0.03101223239724672,
+    "delay_steps_median": 0,
+    "sample_period_s": 0.01999975600028847,
+    "delay_s_median": 0.0,
+    "r2_mean": 0.9699629770175232,
+    "no_delay_tau_s_mean": 0.02,
+    "no_delay_rmse_mps_mean": 0.03101223239724672
+  }
+}

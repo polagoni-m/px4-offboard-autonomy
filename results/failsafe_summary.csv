@@ -1,0 +1,4 @@
+scenario,controller,seed,final_state,trigger,max_x_m,trigger_after_mission_start_s,px4_mode_after,px4_mode_change_delay_s,landed_disarmed_after_s,node_event,node_reaction_delay_s
+geofence,mpc,1,ABORTED,geofence (x_max = 9 m) predicted/actual breach,9.320935249328612,5.618467111999962,AUTO_LAND,0.027447628999652807,8.13949501099978,MISSION -> FAILSAFE_LAND: geofence breach,-0.0003564119997463422
+link_loss,mpc,1,ABORTED,setpoint stream stopped,,7.998589986999832,AUTO_LAND,1.0494708840005842,9.749480948999917,MISSION -> PX4_FAILSAFE: PX4 left OFFBOARD (failsafe or override),1.060084032999839
+position_loss,mpc,1,ABORTED,vehicle_local_position input dropped at node,,8.018998111000656,AUTO_LAND,0.4965390209999896,9.520358530999147,MISSION -> FAILSAFE_LAND: position estimate lost,0.4798392969996712

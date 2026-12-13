@@ -159,3 +159,10 @@ def test_format_mean_std():
     assert metrics.format_mean_std(0.12345, 0.01) == '0.123 ± 0.010'
     assert metrics.format_mean_std(float('nan'), 0.1) == 'n/a'
     assert metrics.format_mean_std(1.0, float('nan'), 1) == '1.0'
+
+
+def test_sync_valid_rejects_negative_median():
+    good = metrics.latency_stats([3.0, 4.0, 5.0])
+    bad = metrics.latency_stats([-52.0, -50.0, -49.0])
+    assert metrics.sync_valid(good)
+    assert not metrics.sync_valid(bad)

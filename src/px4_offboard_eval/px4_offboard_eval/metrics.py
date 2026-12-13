@@ -121,6 +121,11 @@ def filter_sync_outliers(latency_ms, threshold_ms: float = 50.0):
     return x[keep], float(1.0 - keep.mean())
 
 
+def sync_valid(stats: LatencyStats) -> bool:
+    """Return True if the one-way latency of a run is usable (median not negative)."""
+    return bool(np.isfinite(stats.median_ms) and stats.median_ms >= 0.0)
+
+
 def state_entry_times(times_s: np.ndarray, states: List[str]) -> Dict[str, float]:
     """First time each state name appears in the sequence."""
     entries: Dict[str, float] = {}
@@ -229,9 +234,15 @@ def summarize_run(run_dir: str, control_rate_hz: float = 50.0) -> Dict[str, obje
     if not fresh.empty:
         lat, excluded = filter_sync_outliers(fresh['latency_ms'].to_numpy())
         ls = latency_stats(lat)
-        for k, v in asdict(ls).items():
-            out[f'latency_{k}'] = v
+        out['latency_raw_median_ms'] = ls.median_ms
         out['latency_sync_outlier_fraction'] = excluded
+        # A negative median one-way latency is physically impossible: it means
+        # the time-sync offset was wrong for most of the run, so the run's
+        # one-way numbers are withheld (command RTT below is unaffected).
+        valid = sync_valid(ls)
+        out['latency_sync_valid'] = valid
+        for k, v in asdict(ls).items():
+            out[f'latency_{k}'] = v if valid else math.nan
 
     # VehicleCommand -> VehicleCommandAck round trip (host steady clock only).
     if 'command_rtt_ms' in status:
