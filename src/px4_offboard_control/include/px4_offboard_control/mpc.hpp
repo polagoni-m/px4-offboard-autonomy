@@ -4,8 +4,9 @@
 //   p' = v
 //   v' = (u - v) / tau
 // i.e. PX4's closed velocity loop is approximated as a first-order lag from the
-// velocity setpoint u to the vehicle velocity v. tau is identified from SITL
-// data (see px4_offboard_eval/fit_velocity_lag.py). The model is discretised
+// velocity setpoint u to the vehicle velocity v. tau is a tuning value: a
+// closed-loop fit to SITL data (px4_offboard_eval/fit_velocity_lag.py) is
+// ill-conditioned, so it is not used directly. The model is discretised
 // exactly (zero-order hold) with step dt.
 //
 // Cost over a horizon of N steps:

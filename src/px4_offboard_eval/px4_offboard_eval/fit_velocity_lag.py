@@ -1,4 +1,7 @@
-"""Identify the first-order velocity-loop model used by the MPC from SITL logs.
+"""Fit the MPC's first-order velocity-loop model to SITL logs (diagnostic).
+
+The MPC itself uses a hand-tuned tau (mpc.tau_xy / mpc.tau_z); this fit is
+closed-loop and ill-conditioned, so its result is reported, not applied.
 
 Model (per axis):  v' = (u(t - d) - v) / tau
 where u is the velocity setpoint sent to PX4 and v the estimated velocity.
