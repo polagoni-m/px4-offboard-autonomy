@@ -220,8 +220,8 @@ def plot_runs(nominal, out_dir):
         for _, data in by_ctrl[c]:
             s = data['status'].drop_duplicates(subset=['px4_ts_us'])
             run_lat = s.loc[s['px4_ts_us'] > 0, 'latency_ms'].to_numpy()
-            kept, _ = metrics.filter_sync_outliers(run_lat)
-            if metrics.sync_valid(metrics.latency_stats(kept)):
+            kept, excluded = metrics.filter_sync_outliers(run_lat)
+            if metrics.sync_valid(metrics.latency_stats(kept), excluded):
                 lat.append(run_lat)
             sp = data['setpoints']
             if not sp.empty:
@@ -271,6 +271,9 @@ def plot_rmse_spread(summaries, out_dir):
 # --------------------------------------------------------------------------- failsafes
 
 def failsafe_summary(failsafe_runs, out_dir):
+    if not failsafe_runs:
+        print('[analyze] no failsafe runs found (expected <dir>/<run>/status.csv); skipping')
+        return pd.DataFrame()
     rows = []
     fig, axes = plt.subplots(len(failsafe_runs), 1, figsize=(9, 2.6 * len(failsafe_runs)),
                              squeeze=False)

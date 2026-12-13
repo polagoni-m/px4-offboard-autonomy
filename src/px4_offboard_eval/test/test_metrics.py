@@ -166,3 +166,9 @@ def test_sync_valid_rejects_negative_median():
     bad = metrics.latency_stats([-52.0, -50.0, -49.0])
     assert metrics.sync_valid(good)
     assert not metrics.sync_valid(bad)
+
+
+def test_sync_valid_rejects_mostly_excluded_run():
+    good = metrics.latency_stats([3.0, 4.0, 5.0])
+    assert metrics.sync_valid(good, 0.44)
+    assert not metrics.sync_valid(good, 0.8)

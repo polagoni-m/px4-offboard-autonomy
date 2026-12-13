@@ -121,9 +121,20 @@ def filter_sync_outliers(latency_ms, threshold_ms: float = 50.0):
     return x[keep], float(1.0 - keep.mean())
 
 
-def sync_valid(stats: LatencyStats) -> bool:
-    """Return True if the one-way latency of a run is usable (median not negative)."""
-    return bool(np.isfinite(stats.median_ms) and stats.median_ms >= 0.0)
+MAX_SYNC_OUTLIER_FRACTION = 0.5
+
+
+def sync_valid(stats: LatencyStats, excluded_fraction: float = 0.0) -> bool:
+    """Return True if the one-way latency of a run is usable.
+
+    A negative median is physically impossible, and if more than half of the
+    samples were excluded as time-sync outliers the run median itself sits on
+    a mis-synchronised plateau, so the filter around it is meaningless.
+    """
+    if not (np.isfinite(stats.median_ms) and stats.median_ms >= 0.0):
+        return False
+    return bool(not np.isfinite(excluded_fraction) or
+                excluded_fraction <= MAX_SYNC_OUTLIER_FRACTION)
 
 
 def state_entry_times(times_s: np.ndarray, states: List[str]) -> Dict[str, float]:
@@ -236,10 +247,11 @@ def summarize_run(run_dir: str, control_rate_hz: float = 50.0) -> Dict[str, obje
         ls = latency_stats(lat)
         out['latency_raw_median_ms'] = ls.median_ms
         out['latency_sync_outlier_fraction'] = excluded
-        # A negative median one-way latency is physically impossible: it means
-        # the time-sync offset was wrong for most of the run, so the run's
-        # one-way numbers are withheld (command RTT below is unaffected).
-        valid = sync_valid(ls)
+        # A negative median one-way latency is physically impossible, and a
+        # run with most samples excluded has no trustworthy median: in both
+        # cases the time-sync offset was wrong for most of the run, so the
+        # run's one-way numbers are withheld (command RTT below is unaffected).
+        valid = sync_valid(ls, excluded)
         out['latency_sync_valid'] = valid
         for k, v in asdict(ls).items():
             out[f'latency_{k}'] = v if valid else math.nan
