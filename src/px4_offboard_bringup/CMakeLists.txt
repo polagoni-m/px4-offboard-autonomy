@@ -3,7 +3,9 @@ project(px4_offboard_bringup NONE)
 
 find_package(ament_cmake REQUIRED)
 
-install(DIRECTORY launch config worlds DESTINATION share/${PROJECT_NAME})
+# test/ is installed so the SITL smoke test can also run from an installed
+# workspace (e.g. inside the Docker image) via `launch_test`.
+install(DIRECTORY launch config worlds test DESTINATION share/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_xmllint REQUIRED)

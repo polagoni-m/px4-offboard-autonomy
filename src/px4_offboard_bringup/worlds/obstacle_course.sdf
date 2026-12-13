@@ -57,7 +57,7 @@
     <!-- Pillars just outside two corners of the loop -->
     <model name="pillar_east">
       <static>true</static>
-      <pose>12 1.5 3 0 0 0</pose>
+      <pose>13.5 2 3 0 0 0</pose>
       <link name="link">
         <collision name="collision"><geometry><cylinder><radius>0.5</radius><length>6</length></cylinder></geometry></collision>
         <visual name="visual">

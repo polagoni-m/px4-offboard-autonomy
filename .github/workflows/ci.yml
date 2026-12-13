@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: colcon build + unit tests + lint (ros:jazzy)
+    runs-on: ubuntu-24.04
+    container:
+      image: ros:jazzy
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3-vcstool git
+
+      - name: Import pinned px4_msgs
+        run: vcs import --shallow src < dependencies.repos
+
+      - name: rosdep
+        run: |
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths src --ignore-src -y --rosdistro jazzy
+
+      - name: colcon build
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release --event-handlers console_cohesion+
+
+      - name: Lint (uncrustify, flake8, xmllint)
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          ament_uncrustify src/px4_offboard_control
+          ament_flake8 src/px4_offboard_eval src/px4_offboard_bringup
+          ament_xmllint src/px4_offboard_control src/px4_offboard_bringup src/px4_offboard_eval src/px4_offboard_interfaces
+
+      - name: Unit tests (gtest, pytest; SITL test excluded)
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon test --packages-skip px4_msgs --ctest-args -LE sitl --event-handlers console_cohesion+
+          colcon test-result --verbose
+
+  sitl-smoke:
+    name: Docker image + headless PX4 SITL smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h /
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image (PX4 SITL + XRCE-DDS agent + workspace)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          tags: px4-offboard-autonomy:ci
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Image size
+        run: docker image ls px4-offboard-autonomy:ci
+
+      - name: SITL takeoff -> hover -> land (launch_testing)
+        run: docker run --rm --shm-size=512m px4-offboard-autonomy:ci smoke-test

@@ -101,6 +101,26 @@ def latency_stats(latency_ms: Iterable[float]) -> LatencyStats:
     )
 
 
+def filter_sync_outliers(latency_ms, threshold_ms: float = 50.0):
+    """Drop samples taken while the uXRCE-DDS time sync was re-converging.
+
+    The latency is computed across two clocks (PX4 time shifted by the
+    client's time-sync offset vs. the host system clock). When the PX4 time
+    synchroniser detects a "time jump" it resets, and for several seconds the
+    offset is wrong by up to ~2 s, which shows up as a plateau of huge (or
+    negative) "latencies". Those samples say nothing about transport delay, so
+    samples more than `threshold_ms` from the run median are excluded and the
+    excluded fraction is reported alongside the statistics.
+    Returns (kept_samples, excluded_fraction).
+    """
+    x = np.asarray(latency_ms, dtype=float)
+    x = x[np.isfinite(x)]
+    if x.size == 0:
+        return x, float('nan')
+    keep = np.abs(x - np.median(x)) <= threshold_ms
+    return x[keep], float(1.0 - keep.mean())
+
+
 def state_entry_times(times_s: np.ndarray, states: List[str]) -> Dict[str, float]:
     """First time each state name appears in the sequence."""
     entries: Dict[str, float] = {}
@@ -192,9 +212,14 @@ def summarize_run(run_dir: str, control_rate_hz: float = 50.0) -> Dict[str, obje
         out['loop_period_p99_abs_dev_ms'] = float(np.percentile(np.abs(loop - nominal), 99))
         out['loop_period_max_ms'] = float(np.max(loop))
 
+    # Setpoint stream: only the window in which the node must stream
+    # (TAKEOFF entry -> LANDING entry); outside it the stream is stopped on purpose.
     sp = data['setpoints']
-    if not sp.empty:
-        rs = rate_and_jitter(np.sort(sp['recv_time_s'].to_numpy()), control_rate_hz)
+    if not sp.empty and 'TAKEOFF' in entries:
+        t_end = entries.get('LANDING', float(t[-1]))
+        rt = np.sort(sp['recv_time_s'].to_numpy())
+        rt = rt[(rt >= entries['TAKEOFF']) & (rt <= t_end)]
+        rs = rate_and_jitter(rt, control_rate_hz)
         for k, v in asdict(rs).items():
             out[f'setpoint_{k}'] = v
 
@@ -202,15 +227,11 @@ def summarize_run(run_dir: str, control_rate_hz: float = 50.0) -> Dict[str, obje
     fresh = status.drop_duplicates(subset=['px4_ts_us'])
     fresh = fresh[fresh['px4_ts_us'] > 0]
     if not fresh.empty:
-        ls = latency_stats(fresh['latency_ms'].to_numpy())
+        lat, excluded = filter_sync_outliers(fresh['latency_ms'].to_numpy())
+        ls = latency_stats(lat)
         for k, v in asdict(ls).items():
             out[f'latency_{k}'] = v
-
-    ts = data['timesync']
-    if not ts.empty and 'round_trip_time_us' in ts:
-        rtt = ts['round_trip_time_us'].to_numpy() / 1000.0
-        out['timesync_rtt_median_ms'] = float(np.median(rtt))
-        out['timesync_rtt_p95_ms'] = float(np.percentile(rtt, 95))
+        out['latency_sync_outlier_fraction'] = excluded
 
     vs = data['vehicle_status']
     if not vs.empty:

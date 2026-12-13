@@ -101,7 +101,7 @@ def generate_launch_description():
         DeclareLaunchArgument('run_dir', default_value='',
                               description='Record CSV logs here and exit when the run ends'),
         DeclareLaunchArgument('max_duration_s', default_value='240.0'),
-        DeclareLaunchArgument('px4_params', default_value='COM_OBL_RC_ACT=4'),
+        DeclareLaunchArgument('px4_params', default_value='COM_OBL_RC_ACT=4 NAV_DLL_ACT=0'),
         DeclareLaunchArgument('fault_stop_stream_after_s', default_value='-1.0'),
         DeclareLaunchArgument('fault_drop_position_after_s', default_value='-1.0'),
         sitl,

@@ -66,6 +66,15 @@ def test_latency_stats_ignores_non_finite():
     assert ls.min_ms == 1.0
 
 
+def test_filter_sync_outliers():
+    lat = np.concatenate([np.full(90, 4.0), np.full(10, 1900.0)])
+    kept, frac = metrics.filter_sync_outliers(lat)
+    assert kept.size == 90
+    assert frac == pytest.approx(0.1)
+    kept, frac = metrics.filter_sync_outliers([])
+    assert kept.size == 0
+
+
 def test_state_entry_times():
     t = np.array([0.0, 1.0, 2.0, 3.0, 4.0])
     s = ['PREFLIGHT', 'TAKEOFF', 'TAKEOFF', 'MISSION', 'COMPLETE']
@@ -121,6 +130,7 @@ def test_summarize_run_synthetic(tmp_path):
     assert s['latency_median_ms'] == pytest.approx(1.5)
     # px4 timestamps repeat in pairs; only unique samples are counted.
     assert s['latency_count'] == 180
+    assert s['latency_sync_outlier_fraction'] == 0.0
     assert s['mpc_solve_mean_ms'] == pytest.approx(0.4)
     assert s['loop_period_mean_ms'] == pytest.approx(20.0)
 
