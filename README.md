@@ -1,0 +1,296 @@
+# px4-offboard-autonomy
+
+[![CI](https://github.com/polagoni-m/px4-offboard-autonomy/actions/workflows/ci.yml/badge.svg)](https://github.com/polagoni-m/px4-offboard-autonomy/actions/workflows/ci.yml)
+
+A ROS 2 (C++17) offboard autonomy stack for a PX4 quadrotor: a lifecycle node that arms, takes off, flies a minimum-snap waypoint mission around obstacles and lands, with a linear MPC (OSQP) compared against PX4's own position controller over repeated PX4 SITL + Gazebo Harmonic runs, plus failsafe handling for link loss, position-estimate loss and geofence breaches.
+
+![Demo: MPC vs position-only baseline, seed 1](results/demo.gif)
+
+*Rendered from recorded SITL state with matplotlib (Gazebo runs headless). Red: MPC; grey: PX4 position controller with position-only setpoints; dashed: minimum-snap reference.*
+
+Everything here runs in simulation only (PX4 SITL + Gazebo Harmonic). Nothing has been flown on hardware.
+
+## Results
+
+15 nominal missions (3 controllers × seeds 1–5) and 3 fault scenarios, each in a fresh PX4 SITL + Gazebo instance. Mean ± std over seeds. Source: [`results/metrics_by_controller.md`](results/metrics_by_controller.md), per-run numbers in [`results/runs_summary.csv`](results/runs_summary.csv).
+
+**Tracking during the 6-waypoint mission** (30.6 s minimum-snap trajectory, peak 2.5 m/s):
+
+| Controller | Runs completed | Mission RMSE [m] | Max error [m] | RMSE xy / z [m] |
+|---|---|---|---|---|
+| PX4 position controller, position-only setpoints (`baseline_pos`) | 5/5 | 1.584 ± 0.007 | 2.566 ± 0.019 | 1.573 / 0.189 |
+| PX4 position controller + velocity/acceleration feed-forward (`baseline_ff`) | 5/5 | 0.149 ± 0.006 | 0.301 ± 0.012 | 0.140 / 0.052 |
+| Linear MPC → velocity setpoints (`mpc`) | 5/5 | **0.054 ± 0.001** | **0.222 ± 0.011** | 0.042 / 0.034 |
+
+![Tracking error](results/plots/tracking_error_vs_time.png)
+
+The MPC cuts mission RMSE by 64 % relative to the feed-forward baseline. Arm-to-disarm time is 45.6–45.7 s for all three, because the reference trajectory, not the controller, sets the pace. The position-only baseline follows the path's shape (see [`trajectory_topdown.png`](results/plots/trajectory_topdown.png)) but trails it by up to 2.6 m, because PX4's P position loop needs error to produce speed.
+
+During **takeoff**, the MPC does worse than the baselines (takeoff RMSE 1.09 m vs 0.70 m for `baseline_ff`, from `takeoff_rmse_m` in [`metrics_by_controller.csv`](results/metrics_by_controller.csv)). The vehicle sits on the ground for about 3 s after the takeoff reference starts. The MPC's rate constraint `|u − v| ≤ τ·a_max` then holds its command at 0.89 m/s against a measured velocity of zero, so it leaves the ground roughly 0.8 s after `baseline_ff` (seed-1 logs). See [Next steps](#next-steps).
+
+**Timing** (SIL on a laptop under WSL2, see [Limitations](#limitations)):
+
+| | baseline_pos | baseline_ff | mpc |
+|---|---|---|---|
+| Setpoint stream rate [Hz] | 50.00 | 50.00 | 50.00 |
+| Setpoint period std / largest gap [ms] | 0.27 / 22.5 | 0.25 / 22.2 | 0.25 / 22.0 |
+| `vehicle_local_position` latency, median / p99 [ms] | 4.08 / 7.31 | 4.16 / 7.78 | 4.25 / 7.84 |
+| Runs with usable time sync for that latency | 5/5 | 4/5 | 5/5 |
+| Latency samples excluded (time-sync re-convergence) | 32 % | 35 % | 29 % |
+| `VehicleCommand` → `VehicleCommandAck` round trip, median [ms] | 11.6 | 8.4 | 9.4 |
+| MPC solve time mean / p99 [ms] (3 axis QPs per tick) | – | – | 0.094 / 0.168 |
+
+The MPC solved 100 % of its QPs in every run (`mpc_solved_fraction` in `runs_summary.csv`).
+
+**Failsafes** (MPC, seed 1; source: [`results/failsafe_summary.md`](results/failsafe_summary.md), [`failsafe_timelines.png`](results/plots/failsafe_timelines.png)):
+
+| Scenario | Injected fault | Node reaction | PX4 mode after | Delay to PX4 mode change | Landed + disarmed after fault |
+|---|---|---|---|---|---|
+| Data-link loss | node stops publishing setpoints 8.0 s into the mission | MISSION → PX4_FAILSAFE (stops commanding) | AUTO_LAND | 1.05 s (PX4 `COM_OF_LOSS_T` = 1 s) | 9.75 s |
+| Position-estimate loss | node stops receiving `vehicle_local_position` 8.0 s into the mission | MISSION → FAILSAFE_LAND after 0.48 s (0.5 s staleness limit) | AUTO_LAND | 0.50 s | 9.52 s |
+| Geofence | fence shrunk to x ≤ 9 m, mission pre-check disabled | MISSION → FAILSAFE_LAND on predicted breach | AUTO_LAND | 0.03 s | 8.14 s |
+
+In the geofence run, the vehicle's farthest point was x = 9.32 m (the fence plus 0.32 m of overshoot while braking from mission speed). All three runs end in the controller state `ABORTED`, which means "the vehicle disarmed before the mission completed".
+
+**Integration test** (`launch_testing`, headless SITL: takeoff to 2.5 m, hover 5 s, land): passed in 35 s locally. Transcript: [`results/sitl_integration_test.txt`](results/sitl_integration_test.txt).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph SIM["Simulation (headless)"]
+    GZ["Gazebo Harmonic<br/>obstacle_course.sdf<br/>x500 model"]
+    PX4["PX4 v1.16.2 SITL<br/>ekf2 · commander · mc_pos_control<br/>uxrce_dds_client"]
+    GZ <-- gz_bridge --> PX4
+  end
+  AGENT["Micro XRCE-DDS Agent v2.4.3<br/>UDP 8888"]
+  PX4 <-- "XRCE (UDP)" --> AGENT
+
+  subgraph NODE["offboard_controller (rclcpp_lifecycle, SingleThreadedExecutor)"]
+    SM["MissionStateMachine<br/>preflight → offboard → arm → takeoff<br/>→ mission → land · failsafes"]
+    TRAJ["PolynomialTrajectory<br/>min-snap, v/a limits"]
+    GEO["Geofence + obstacle<br/>clearance check"]
+    CTRL{"controller"}
+    MPC["Linear MPC<br/>OSQP, N=20, dt=0.1 s"]
+    SM --> TRAJ --> CTRL
+    GEO --> SM
+    CTRL --> MPC
+  end
+  AGENT -- "/fmu/out/* (DDS)" --> NODE
+  NODE -- "/fmu/in/* (DDS)" --> AGENT
+  NODE -- "~/status, ~/events" --> REC["px4_offboard_eval<br/>recorder → metrics → plots"]
+```
+
+### Packages
+
+| Package | Language | Contents |
+|---|---|---|
+| `px4_offboard_control` | C++17 | ENU/NED conversion, minimum-snap trajectory generator, linear MPC on OSQP, mission state machine, geofence; the lifecycle/component node; gtest suites |
+| `px4_offboard_interfaces` | msg | `TrackingStatus`: one message per control tick with state, reference, command, solver stats, latency |
+| `px4_offboard_bringup` | launch | SITL launch (Gazebo server + agent + PX4), mission launch, composable launch, world, parameters, `launch_testing` SITL test |
+| `px4_offboard_eval` | Python | recorder, experiment runner, metrics, plots, velocity-lag fit, GIF renderer; pytest suite |
+| `px4_msgs` | msg | not vendored as source: imported at tag v1.16.2 via [`dependencies.repos`](dependencies.repos) |
+
+### Topics and QoS
+
+PX4's uXRCE-DDS client creates writers that are BEST_EFFORT + TRANSIENT_LOCAL and readers that are BEST_EFFORT + VOLATILE. A RELIABLE subscriber would be incompatible with those writers and would receive nothing. The endpoints below were checked with `ros2 topic info -v` during a SITL run ([`results/qos_check.txt`](results/qos_check.txt)).
+
+| Topic | Type | Direction | QoS (this node) | Rate |
+|---|---|---|---|---|
+| `/fmu/out/vehicle_local_position` | `VehicleLocalPosition` | PX4 → node | best effort, volatile, keep last 5 | 100 Hz |
+| `/fmu/out/vehicle_status_v1` | `VehicleStatus` (msg version 1) | PX4 → node | best effort, volatile, keep last 5 | on change |
+| `/fmu/out/vehicle_land_detected` | `VehicleLandDetected` | PX4 → node | best effort, volatile, keep last 5 | on change |
+| `/fmu/out/vehicle_command_ack` | `VehicleCommandAck` | PX4 → node | best effort, volatile, keep last 5 | per command |
+| `/fmu/in/offboard_control_mode` | `OffboardControlMode` | node → PX4 | best effort, volatile, keep last 1 | 50 Hz |
+| `/fmu/in/trajectory_setpoint` | `TrajectorySetpoint` | node → PX4 | best effort, volatile, keep last 1 | 50 Hz |
+| `/fmu/in/vehicle_command` | `VehicleCommand` | node → PX4 | best effort, volatile, keep last 10 | re-sent at 1 Hz until confirmed |
+| `~/status` | `px4_offboard_interfaces/TrackingStatus` | node → eval | reliable, volatile, keep last 50 | 50 Hz |
+| `~/events` | `std_msgs/String` | node → eval | reliable, transient local, keep last 20 | per state transition |
+
+Setpoints use keep-last-1 because a stale setpoint is worse than a dropped one. PX4's command reader is best effort, so delivery of a `VehicleCommand` is not guaranteed. The state machine therefore re-sends mode and arm commands once a second until `vehicle_status` confirms them, and does not rely on the ack.
+
+### Frames
+
+- On the ROS side everything is **ENU** (REP-103): mission YAML, trajectories, MPC, geofence, logs and plots. x = East, y = North, z = Up.
+- PX4 uses **NED** in its local frame, with the origin at the EKF origin, i.e. where the vehicle booted. Gazebo spawns the x500 at the world origin, so mission coordinates match the Gazebo world.
+- Conversion happens in exactly one place, [`frames.hpp`](src/px4_offboard_control/include/px4_offboard_control/frames.hpp), at the px4_msgs boundary: `(x, y, z)_NED = (y, x, −z)_ENU` (the map is its own inverse) and `yaw_NED = π/2 − yaw_ENU`. It is unit tested in `test_frames.cpp`.
+- Unused setpoint fields are sent as NaN, which is PX4's convention for "not controlled".
+
+## Setup
+
+Tested versions:
+
+| Component | Version |
+|---|---|
+| Ubuntu | 24.04.5 (WSL2, kernel 6.18) |
+| ROS 2 | Jazzy (`ros-jazzy-rclcpp` 28.1.23) |
+| Gazebo | Harmonic, gz-sim 8.15.0 (ROS vendor packages, `ros-jazzy-ros-gz-sim` 1.0.25) |
+| PX4-Autopilot | **v1.16.2** (`px4_sitl_default`, airframe 4001 `gz_x500`) |
+| px4_msgs | **v1.16.2** (must match PX4) |
+| Micro XRCE-DDS Agent | **v2.4.3** |
+| OSQP | 0.6.2 (`ros-jazzy-osqp-vendor` 0.2.0) |
+
+### 1. PX4 SITL and the XRCE-DDS agent
+
+The [Dockerfile](docker/Dockerfile) runs these same steps, so it doubles as a reference.
+
+```bash
+sudo apt install ros-jazzy-ros-gz-sim ninja-build python3-empy python3-jinja2 python3-jsonschema \
+     python3-yaml python3-toml python3-packaging python3-numpy python3-lxml
+pip3 install --user --break-system-packages kconfiglib pyros-genmsg future
+
+mkdir -p ~/px4 && cd ~/px4
+git clone --depth 1 --branch v1.16.2 --recurse-submodules --shallow-submodules \
+    https://github.com/PX4/PX4-Autopilot.git
+cd PX4-Autopilot
+# NuttX is not needed for SITL; without its tags in a shallow clone the version script fails.
+git submodule deinit -f platforms/nuttx/NuttX/nuttx platforms/nuttx/NuttX/apps
+source /opt/ros/jazzy/setup.bash      # Gazebo Harmonic libraries come from the ROS vendor packages
+cmake -S . -B build/px4_sitl_default -G Ninja -DCONFIG=px4_sitl_default
+ninja -j4 -C build/px4_sitl_default
+
+cd ~/px4
+git clone --depth 1 -b v2.4.3 https://github.com/eProsima/Micro-XRCE-DDS-Agent.git
+cmake -S Micro-XRCE-DDS-Agent -B Micro-XRCE-DDS-Agent/build -DCMAKE_INSTALL_PREFIX=$HOME/px4/xrce-agent-install
+cmake --build Micro-XRCE-DDS-Agent/build -j4 && cmake --install Micro-XRCE-DDS-Agent/build
+
+export PX4_DIR=$HOME/px4/PX4-Autopilot
+export XRCE_AGENT=$HOME/px4/xrce-agent-install/bin/MicroXRCEAgent
+```
+
+### 2. Workspace
+
+```bash
+git clone https://github.com/polagoni-m/px4-offboard-autonomy.git ~/ws/px4-offboard-autonomy
+cd ~/ws/px4-offboard-autonomy
+vcs import --shallow src < dependencies.repos          # px4_msgs @ v1.16.2
+rosdep install --from-paths src --ignore-src -y
+source /opt/ros/jazzy/setup.bash
+colcon build --parallel-workers 4 --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
+```
+
+## Run
+
+```bash
+# One full mission: Gazebo (headless) + agent + PX4 + controller. controller:=baseline_pos|baseline_ff|mpc
+ros2 launch px4_offboard_bringup mission.launch.py controller:=mpc seed:=1
+
+# Same, plus recording to a run folder (the launch exits when the mission ends)
+ros2 launch px4_offboard_bringup mission.launch.py controller:=mpc run_dir:=runs/demo
+
+# Controller as a component in a component_container (start SITL separately)
+ros2 launch px4_offboard_bringup sitl.launch.py
+ros2 launch px4_offboard_bringup controller_composable.launch.py controller:=mpc
+
+# Watch it
+ros2 topic echo /offboard_controller/events
+```
+
+Gazebo always runs server-only (`gz sim -s`). With a working display, `gz sim -g` in another terminal attaches a GUI client to it. All results here were produced headless.
+
+### Reproduce the results
+
+```bash
+ros2 run px4_offboard_eval run_experiments --out runs/nominal \
+    --controllers baseline_pos baseline_ff mpc --seeds 1 2 3 4 5            # ~19 min
+for s in link_loss position_loss geofence; do
+  ros2 run px4_offboard_eval run_experiments --out runs/failsafe --scenario $s --controllers mpc --seeds 1
+done
+ros2 run px4_offboard_eval analyze --nominal runs/nominal --failsafe runs/failsafe --out results
+ros2 run px4_offboard_eval fit_velocity_lag --runs runs/nominal --out results/sysid
+ros2 run px4_offboard_eval animate --run runs/nominal/nominal_mpc_seed1 \
+    --compare runs/nominal/nominal_baseline_pos_seed1 --out results/demo.gif
+```
+
+The seed goes to Gazebo (`gz sim --seed`). PX4, Gazebo, the agent and the node are separate processes, so the scheduling between them is not deterministic and runs with different seeds still differ slightly. That spread is what the ± columns measure.
+
+## Test
+
+```bash
+# Unit tests + linters (what CI runs): gtest, pytest, uncrustify, flake8, xmllint
+colcon test --packages-skip px4_msgs --ctest-args -LE sitl && colcon test-result --verbose
+
+# SITL integration test (needs PX4_DIR / XRCE_AGENT): takeoff -> hover -> land within 200 s
+colcon test --packages-select px4_offboard_bringup --ctest-args -L sitl && colcon test-result --verbose
+
+# Or the same SITL test inside Docker
+docker build -f docker/Dockerfile -t px4-offboard-autonomy .
+docker run --rm --shm-size=512m px4-offboard-autonomy            # default command: smoke-test
+```
+
+The unit tests cover:
+- **Trajectory generator** (`test_trajectory.cpp`): single-segment min-jerk and min-snap match their closed-form polynomials, waypoints are passed exactly, start and end at rest, C^(2r−2) continuity at the knots, velocity and acceleration limits respected after time scaling, the joint optimum beats stop-at-every-waypoint, and invalid input is rejected.
+- **MPC** (`test_mpc.cpp`): discretisation matches a fine-step simulation, closed-loop convergence on the lag model, input and acceleration constraints under saturation, ramp tracking with feed-forward, fallback when the QP is infeasible, and a reference shorter than the horizon.
+- **State machine** (`test_state_machine.cpp`): the nominal path, every phase timeout, position-invalid and stale-position failsafes, geofence, PX4 leaving offboard, unexpected disarm, and command retries.
+- **Geofence** (`test_geofence.cpp`) and **frames** (`test_frames.cpp`).
+- **Metrics** (`test_metrics.py`): RMSE, max error, rate and jitter, latency filtering and time-sync validity, state timing, run summaries and aggregation.
+
+## Design decisions and trade-offs
+
+**Lifecycle node.** `on_configure` loads and validates every parameter, plans the mission, and checks it against the geofence and obstacles before anything is armed. A mission that clips an obstacle fails the `configure` transition; during development it caught a waypoint set passing 1.47 m from a pillar when 1.5 m was required. `on_activate` starts the 50 Hz loop. `on_deactivate` stops the setpoint stream, which PX4 treats as an offboard loss, so a supervisor can always hand control back to PX4's failsafe.
+
+**Single-threaded executor.** Four short subscriptions and one timer share a single vehicle-state struct. One thread means no locks and a deterministic callback order. The measured cost of that choice is small: the loop period std is 0.07–0.08 ms and the MPC takes 0.09 ms of each 20 ms tick, so nothing waits long enough for parallelism to help. A multi-threaded executor would only pay off if a callback could block (e.g. online replanning). That callback would then get its own callback group. The composable launch uses the single-threaded `component_container` for the same reason.
+
+**Minimum snap with uniform time scaling.** Each segment is a degree-7 polynomial per axis in normalised time, solved in closed form through the KKT system (Mellinger & Kumar 2011; Richter et al. 2013). Initial segment times come from a trapezoidal velocity profile. All segment times are then scaled by one factor, which divides velocity by s and acceleration by s², so the binding limit lands at 95 %. This is simple and provably within limits, but not time-optimal per segment.
+
+**MPC on PX4's velocity loop, not on attitude.** The MPC models PX4's closed velocity loop as a first-order lag per axis (`v' = (u − v)/τ`, exact ZOH, N = 20 steps at 0.1 s) and outputs velocity setpoints. PX4 keeps its well-tested attitude and thrust loops. The condensed QP has 20 variables and 40 constraints per axis, and only the linear term and bounds change between solves, so OSQP is set up once and warm-started. Because the model's velocity is a convex combination of the previous velocity and the input, the input box `|u| ≤ v_max` also bounds every predicted velocity, so no state constraints are needed and the QP stays feasible. acados and CasADi were not used. A linear per-axis model does not need nonlinear-MPC tooling, and OSQP ships as a Jazzy package (`osqp_vendor`), so no extra install is needed.
+
+**Where τ comes from (honestly).** The MPC uses τ_xy = 0.3 s, which is a tuning value. Fitting `v' = (u(t−d) − v)/τ` to the logged MISSION data ([`results/sysid/velocity_lag.json`](results/sysid/velocity_lag.json)) is ill-conditioned:
+- **x and y:** with delay d free, the fit finds τ = 0.14–0.23 s with d = 0.38–0.50 s. The x delay sits at the edge of the search grid.
+- **z:** τ hits the 0.02 s lower bound of the grid.
+- **Without delay:** τ ≈ 0.6 s.
+
+The data are closed-loop and smooth, so delay and lag cannot be told apart. A single run with τ = 0.6 s gave RMSE 0.062 m vs 0.058 m at 0.3 s, so 0.3 s stayed. A proper step-response identification is listed under next steps.
+
+**PX4 parameter overrides for SITL.** Each run writes a per-run airframe hook (`4001_gz_x500.post`) that sets two parameters:
+- `NAV_DLL_ACT=0`: no ground-station-loss action. The x500 airframe sets RTL, and with no QGroundControl attached PX4 refuses to arm.
+- `COM_OBL_RC_ACT=4`: land on offboard loss.
+
+A hook is needed because `PX4_PARAM_*` environment variables are applied before the airframe's `param set-default`, and so get overridden.
+
+**Command delivery.** Commands are best effort, so they are re-sent until confirmed by vehicle state, never assumed. The node never fights PX4. If PX4 leaves OFFBOARD for any reason (its own failsafe or a pilot), the node moves to PX4_FAILSAFE and stops commanding.
+
+**Latency measurement.** There are two measurements, because neither is clean on its own:
+1. **One-way.** Node receipt time on the system clock minus `VehicleLocalPosition.timestamp`, which the uXRCE-DDS client has already shifted into agent time using its time-sync offset (`UXRCE_DDS_SYNCT`). This includes DDS + XRCE transport, the agent and the executor, but it is only as good as the time sync. WSL2 steps the Linux wall clock when it resyncs with Windows. PX4 then logs "time jump detected" and its offset is wrong by up to about 2.5 s for several seconds. Samples more than 50 ms from the run median are excluded and the fraction is reported (29–35 %). A run whose median is negative is withheld entirely (1 of 15), because a negative one-way latency means the sync was wrong for most of that run.
+2. **Round trip.** `VehicleCommand` → `VehicleCommandAck`, timed on the host steady clock only. This is independent of clock sync, but it includes commander's processing and there are only 3 samples per run.
+
+The recorder logs `time.monotonic()` for the same reason: setpoint-period statistics computed from wall-clock time showed multi-second phantom gaps.
+
+## Limitations
+
+- **Simulation only.** PX4 SITL + Gazebo Harmonic. Nothing has been flown on hardware, and no number here says anything about a real vehicle, real sensors, wind or a real radio link.
+- **Latency numbers come from SIL on one laptop under WSL2** (Ryzen 5 8645HS). PX4, Gazebo, the agent and the node all share one machine and talk over localhost UDP. The one-way figure depends on uXRCE-DDS time sync, which the WSL2 clock steps disturb (see above). Treat it as an order of magnitude for this transport path, not as a flight-controller-to-companion latency.
+- **Position-estimate loss is injected at the node** (it stops consuming `vehicle_local_position`). The EKF itself is not degraded, so the test covers the node's reaction, not PX4's estimator failsafes. After the injection, the failsafe plot has no altitude trace, because the recorder logs the node's view of the vehicle.
+- **Data-link loss is simulated by stopping the setpoint stream** in the node, not by cutting the network. PX4's response (offboard loss → AUTO_LAND after 1 s) is the real PX4 logic.
+- **GCS-loss failsafe is disabled** (`NAV_DLL_ACT=0`) because no ground station is connected in SITL. A real vehicle should keep it enabled.
+- **Obstacle handling is validation, not avoidance.** Trajectories are checked against cylinder obstacles and rejected if too close. There is no replanning and no perception.
+- **The MPC model is a per-axis linear lag.** Dead time and axis coupling are ignored. τ is a tuning value, not an identified parameter (see above). The MPC also tracks takeoff worse than the feed-forward baseline.
+- **N = 5 seeds** per controller on one mission. The differences between controllers are far larger than the run-to-run spread, but this is one trajectory, not a benchmark suite.
+- **CI** runs the SITL smoke test inside Docker on a GitHub-hosted runner. The evaluation batch (≈ 20 min of simulation) runs locally only.
+
+## Next steps
+
+1. Start the takeoff reference only once PX4 reports the vehicle airborne, or take off on position setpoints and switch to the MPC afterwards. This removes the MPC's takeoff penalty.
+2. Identify the velocity loop from dedicated open-loop step experiments, model the dead time explicitly (state augmentation), and compare τ/d against the closed-loop fit.
+3. Gradient-based per-segment time allocation (Richter et al.) instead of uniform scaling, to shorten the mission for the same limits.
+4. Acceleration-setpoint MPC on a model of PX4's attitude/thrust loop. Also add obstacle constraints (linearised half-planes) in the QP instead of validation only.
+5. EKF-level fault injection (e.g. disabling the simulated GPS) to test PX4's own position-loss failsafe alongside the node's.
+6. Run on a native Linux host to separate the transport latency from the WSL2 clock effects.
+
+## Repository layout
+
+```
+.github/workflows/ci.yml      build + lint + unit tests in ros:jazzy; SITL smoke test in Docker
+dependencies.repos            px4_msgs pinned to v1.16.2 (vcs import)
+docker/                       multi-stage image: PX4 SITL + agent + workspace, headless smoke test
+results/                      metrics tables (md + csv), plots, sysid fit, QoS capture, demo GIF
+src/px4_offboard_control/     C++ core library, lifecycle/component node, gtests
+src/px4_offboard_interfaces/  TrackingStatus.msg
+src/px4_offboard_bringup/     launch files, world, parameters, launch_testing SITL test
+src/px4_offboard_eval/        recorder, experiment runner, metrics, plots, pytest
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE). PX4-Autopilot (BSD-3-Clause), px4_msgs (BSD-3-Clause), Micro XRCE-DDS Agent (Apache-2.0) and OSQP (Apache-2.0) are used as external dependencies and are not redistributed in this repository.
