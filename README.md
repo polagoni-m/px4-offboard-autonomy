@@ -54,6 +54,8 @@ In the geofence run, the vehicle's farthest point was x = 9.32 m (the fence plus
 
 **Integration test** (`launch_testing`, headless SITL: takeoff to 2.5 m, hover 5 s, land): passes natively in 35 s ([`results/sitl_integration_test.txt`](results/sitl_integration_test.txt)). It also passes inside the Docker image ([`results/docker_smoke_test.txt`](results/docker_smoke_test.txt)). That image is 4.27 GB on disk (935 MB compressed) and takes 36 min to build from a cold cache with 4 compile jobs.
 
+**Independent rerun.** All 15 nominal runs and the 3 fault scenarios were flown again from a fresh clone ([`results/verification_rerun/`](results/verification_rerun/)). Tracking reproduced: mission RMSE 1.586 ± 0.014 / 0.154 ± 0.007 / 0.055 ± 0.001 m, the same ranking, and all 15 runs completed. The failsafe delays reproduced within 0.03 s. Timing did not reproduce as cleanly, because another heavy workload shared the laptop during that rerun. Setpoint period std rose to 0.37–1.89 ms, one MPC run had a single 334 ms gap, the latency median was 4.5–6.4 ms with p99 18–20 ms, and 3 of 15 runs were withheld for time sync. The timing figures above therefore describe an otherwise idle host, and they change with host load.
+
 ## Architecture
 
 ```mermaid
@@ -136,7 +138,8 @@ The [Dockerfile](docker/Dockerfile) runs these same steps, so it doubles as a re
 
 ```bash
 sudo apt install ros-jazzy-ros-gz-sim ninja-build python3-empy python3-jinja2 python3-jsonschema \
-     python3-yaml python3-toml python3-packaging python3-numpy python3-lxml
+     python3-yaml python3-toml python3-packaging python3-numpy python3-lxml \
+     libopencv-dev python3-vcstool python3-rosdep   # OpenCV: PX4's optical-flow gz plugin
 pip3 install --user --break-system-packages kconfiglib pyros-genmsg future
 
 mkdir -p ~/px4 && cd ~/px4
@@ -158,14 +161,17 @@ export PX4_DIR=$HOME/px4/PX4-Autopilot
 export XRCE_AGENT=$HOME/px4/xrce-agent-install/bin/MicroXRCEAgent
 ```
 
+The launch files and the SITL test read `PX4_DIR` and `XRCE_AGENT`, so keep both exported (e.g. in `~/.bashrc`) in every shell used below.
+
 ### 2. Workspace
 
 ```bash
 git clone https://github.com/polagoni-m/px4-offboard-autonomy.git ~/ws/px4-offboard-autonomy
 cd ~/ws/px4-offboard-autonomy
-vcs import --shallow src < dependencies.repos          # px4_msgs @ v1.16.2
-rosdep install --from-paths src --ignore-src -y
 source /opt/ros/jazzy/setup.bash
+vcs import --shallow src < dependencies.repos          # px4_msgs @ v1.16.2
+# (first time only: sudo rosdep init && rosdep update)
+rosdep install --from-paths src --ignore-src -y
 colcon build --parallel-workers 4 --cmake-args -DCMAKE_BUILD_TYPE=Release
 source install/setup.bash
 ```
@@ -241,7 +247,7 @@ The unit tests cover:
 - **z:** τ hits the 0.02 s lower bound of the grid.
 - **Without delay:** τ ≈ 0.6 s.
 
-The data are closed-loop and smooth, so delay and lag cannot be told apart. A single run with τ = 0.6 s gave RMSE 0.062 m vs 0.058 m at 0.3 s, so 0.3 s stayed. A proper step-response identification is listed under next steps.
+The data are closed-loop and smooth, so delay and lag cannot be told apart. Five seeds with τ = 0.6 s (the no-delay fit) gave mission RMSE 0.072 ± 0.009 m vs 0.055 ± 0.001 m for τ = 0.3 s, flown in the same session ([`results/tau_sensitivity.md`](results/tau_sensitivity.md)), so 0.3 s stayed. τ = 0.6 s does remove the takeoff penalty described above (takeoff RMSE 0.71 m vs 1.09 m), because it loosens the rate constraint `τ·a_max`. A proper step-response identification is listed under next steps.
 
 **PX4 parameter overrides for SITL.** Each run writes a per-run airframe hook (`4001_gz_x500.post`) that sets two parameters:
 - `NAV_DLL_ACT=0`: no ground-station-loss action. The x500 airframe sets RTL, and with no QGroundControl attached PX4 refuses to arm.
@@ -252,7 +258,7 @@ A hook is needed because `PX4_PARAM_*` environment variables are applied before 
 **Command delivery.** Commands are best effort, so they are re-sent until confirmed by vehicle state, never assumed. The node never fights PX4. If PX4 leaves OFFBOARD for any reason (its own failsafe or a pilot), the node moves to PX4_FAILSAFE and stops commanding.
 
 **Latency measurement.** There are two measurements, because neither is clean on its own:
-1. **One-way.** Node receipt time on the system clock minus `VehicleLocalPosition.timestamp`, which the uXRCE-DDS client has already shifted into agent time using its time-sync offset (`UXRCE_DDS_SYNCT`). This includes DDS + XRCE transport, the agent and the executor, but it is only as good as the time sync. WSL2 steps the Linux wall clock when it resyncs with Windows. PX4 then logs "time jump detected" and its offset is wrong by up to about 2.5 s for several seconds. Samples more than 50 ms from the run median are excluded and the fraction is reported (29–35 %). A run whose median is negative is withheld entirely (1 of 15), because a negative one-way latency means the sync was wrong for most of that run.
+1. **One-way.** Node receipt time on the system clock minus `VehicleLocalPosition.timestamp`, which the uXRCE-DDS client has already shifted into agent time using its time-sync offset (`UXRCE_DDS_SYNCT`). This includes DDS + XRCE transport, the agent and the executor, but it is only as good as the time sync. WSL2 steps the Linux wall clock when it resyncs with Windows. PX4 then logs "time jump detected" and its offset is wrong by up to about 2.5 s for several seconds. Samples more than 50 ms from the run median are excluded and the fraction is reported (29–35 %). A run is withheld entirely if its median is negative or if more than half of its samples were excluded, because either means the sync was wrong for most of that run (1 of 15 in the committed results, by the negative-median rule).
 2. **Round trip.** `VehicleCommand` → `VehicleCommandAck`, timed on the host steady clock only. This is independent of clock sync, but it includes commander's processing and there are only 3 samples per run.
 
 The recorder logs `time.monotonic()` for the same reason: setpoint-period statistics computed from wall-clock time showed multi-second phantom gaps.
@@ -263,6 +269,7 @@ The recorder logs `time.monotonic()` for the same reason: setpoint-period statis
 - **Latency numbers come from SIL on one laptop under WSL2** (Ryzen 5 8645HS). PX4, Gazebo, the agent and the node all share one machine and talk over localhost UDP. The one-way figure depends on uXRCE-DDS time sync, which the WSL2 clock steps disturb (see above). Treat it as an order of magnitude for this transport path, not as a flight-controller-to-companion latency.
 - **Position-estimate loss is injected at the node** (it stops consuming `vehicle_local_position`). The EKF itself is not degraded, so the test covers the node's reaction, not PX4's estimator failsafes. After the injection, the failsafe plot has no altitude trace, because the recorder logs the node's view of the vehicle.
 - **Data-link loss is simulated by stopping the setpoint stream** in the node, not by cutting the network. PX4's response (offboard loss → AUTO_LAND after 1 s) is the real PX4 logic.
+- **WSL2 clock steps can trigger PX4's offboard-loss failsafe.** In 1 of 5 τ = 0.6 s runs, PX4 left OFFBOARD 30 s into the mission right after its time synchroniser logged a "time jump", while the node was still streaming setpoints ([`results/tau_sensitivity.md`](results/tau_sensitivity.md)). The vehicle landed safely through PX4's own failsafe. None of the 30 nominal runs (committed set and rerun) hit this.
 - **GCS-loss failsafe is disabled** (`NAV_DLL_ACT=0`) because no ground station is connected in SITL. A real vehicle should keep it enabled.
 - **Obstacle handling is validation, not avoidance.** Trajectories are checked against cylinder obstacles and rejected if too close. There is no replanning and no perception.
 - **The MPC model is a per-axis linear lag.** Dead time and axis coupling are ignored. τ is a tuning value, not an identified parameter (see above). The MPC also tracks takeoff worse than the feed-forward baseline.
@@ -284,7 +291,8 @@ The recorder logs `time.monotonic()` for the same reason: setpoint-period statis
 .github/workflows/ci.yml      build + lint + unit tests in ros:jazzy; SITL smoke test in Docker
 dependencies.repos            px4_msgs pinned to v1.16.2 (vcs import)
 docker/                       multi-stage image: PX4 SITL + agent + workspace, headless smoke test
-results/                      metrics tables (md + csv), plots, sysid fit, QoS capture, demo GIF
+results/                      metrics tables (md + csv), plots, sysid fit, tau sensitivity, QoS capture,
+                              demo GIF; verification_rerun/ holds the independent rerun tables
 src/px4_offboard_control/     C++ core library, lifecycle/component node, gtests
 src/px4_offboard_interfaces/  TrackingStatus.msg
 src/px4_offboard_bringup/     launch files, world, parameters, launch_testing SITL test
