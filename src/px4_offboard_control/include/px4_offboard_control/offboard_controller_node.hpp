@@ -16,6 +16,7 @@
 // is never read while it is being written, without any locks.
 #pragma once
 
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -29,6 +30,7 @@
 #include <px4_msgs/msg/offboard_control_mode.hpp>
 #include <px4_msgs/msg/trajectory_setpoint.hpp>
 #include <px4_msgs/msg/vehicle_command.hpp>
+#include <px4_msgs/msg/vehicle_command_ack.hpp>
 #include <px4_msgs/msg/vehicle_land_detected.hpp>
 #include <px4_msgs/msg/vehicle_local_position.hpp>
 #include <px4_msgs/msg/vehicle_status.hpp>
@@ -65,6 +67,7 @@ private:
   void onVehicleStatus(const px4_msgs::msg::VehicleStatus::SharedPtr msg);
   void onLocalPosition(const px4_msgs::msg::VehicleLocalPosition::SharedPtr msg);
   void onLandDetected(const px4_msgs::msg::VehicleLandDetected::SharedPtr msg);
+  void onCommandAck(const px4_msgs::msg::VehicleCommandAck::SharedPtr msg);
 
   bool planTakeoff(std::string & error);
   bool planMission(const Eigen::Vector3d & start, std::string & error);
@@ -116,6 +119,11 @@ private:
   double mission_start_{-1.0};
   bool stream_stopped_logged_{false};
   bool position_dropped_logged_{false};
+  // Command round trip: steady-clock send time of the last command per id.
+  std::map<uint32_t, double> command_sent_at_;
+  double pending_rtt_ms_{-1.0};
+  uint32_t pending_ack_command_{0};
+  uint8_t pending_ack_result_{0};
 
   // ROS interfaces
   rclcpp::TimerBase::SharedPtr timer_;
@@ -123,6 +131,7 @@ private:
   rclcpp::Subscription<px4_msgs::msg::VehicleStatus>::SharedPtr status_sub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleLocalPosition>::SharedPtr position_sub_;
   rclcpp::Subscription<px4_msgs::msg::VehicleLandDetected>::SharedPtr land_sub_;
+  rclcpp::Subscription<px4_msgs::msg::VehicleCommandAck>::SharedPtr ack_sub_;
   rclcpp_lifecycle::LifecyclePublisher<px4_msgs::msg::OffboardControlMode>::SharedPtr
     offboard_mode_pub_;
   rclcpp_lifecycle::LifecyclePublisher<px4_msgs::msg::TrajectorySetpoint>::SharedPtr

@@ -233,6 +233,15 @@ def summarize_run(run_dir: str, control_rate_hz: float = 50.0) -> Dict[str, obje
             out[f'latency_{k}'] = v
         out['latency_sync_outlier_fraction'] = excluded
 
+    # VehicleCommand -> VehicleCommandAck round trip (host steady clock only).
+    if 'command_rtt_ms' in status:
+        rtt = status['command_rtt_ms'].to_numpy()
+        rtt = rtt[rtt >= 0]
+        out['command_rtt_count'] = int(rtt.size)
+        if rtt.size:
+            out['command_rtt_median_ms'] = float(np.median(rtt))
+            out['command_rtt_max_ms'] = float(np.max(rtt))
+
     vs = data['vehicle_status']
     if not vs.empty:
         out['nav_states_seen'] = sorted(int(x) for x in vs['nav_state'].unique())

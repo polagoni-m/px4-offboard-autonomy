@@ -23,6 +23,10 @@ uint64 px4_position_timestamp_us     # VehicleLocalPosition.timestamp (agent-syn
 uint64 px4_position_sample_us        # VehicleLocalPosition.timestamp_sample
 float64 position_receive_latency_ms  # node system-clock receipt time minus px4 timestamp
 float64 loop_period_ms               # steady-clock time since the previous control tick
+float64 command_rtt_ms               # VehicleCommand -> VehicleCommandAck round trip (host steady
+                                     # clock) if an ack arrived since the last tick, else -1
+uint32 acked_command                 # command id of that ack (0 if none)
+uint8 ack_result                     # VehicleCommandAck.result of that ack
 
 uint8 nav_state                      # VehicleStatus.nav_state
 bool armed

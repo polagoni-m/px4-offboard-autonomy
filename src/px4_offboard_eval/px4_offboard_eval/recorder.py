@@ -90,7 +90,9 @@ class RunRecorder(Node):
 
     @staticmethod
     def _now():
-        return time.time()
+        # Monotonic: WSL2 steps CLOCK_REALTIME when it resyncs with the host,
+        # which would show up as fake gaps in the receive times.
+        return time.monotonic()
 
     def _on_status(self, m: TrackingStatus):
         row = [
@@ -100,7 +102,7 @@ class RunRecorder(Node):
             m.tracking_error, int(m.setpoint_published), int(m.solver_ok), m.solver_iterations,
             m.solve_time_ms, m.px4_position_timestamp_us, m.px4_position_sample_us,
             m.position_receive_latency_ms, m.loop_period_ms, m.nav_state, int(m.armed),
-            int(m.geofence_breach),
+            int(m.geofence_breach), m.command_rtt_ms, m.acked_command, m.ack_result,
         ]
         self._writers['status'].writerow(row)
         if m.state in ('COMPLETE', 'ABORTED'):

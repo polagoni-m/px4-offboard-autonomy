@@ -16,6 +16,7 @@ namespace px4_offboard_control
 using px4_msgs::msg::OffboardControlMode;
 using px4_msgs::msg::TrajectorySetpoint;
 using px4_msgs::msg::VehicleCommand;
+using px4_msgs::msg::VehicleCommandAck;
 using px4_msgs::msg::VehicleLandDetected;
 using px4_msgs::msg::VehicleLocalPosition;
 using px4_msgs::msg::VehicleStatus;
@@ -266,6 +267,8 @@ OffboardControllerNode::CallbackReturn OffboardControllerNode::on_configure(
   land_sub_ = create_subscription<VehicleLandDetected>("/fmu/out/vehicle_land_detected",
       px4OutQos(),
       std::bind(&OffboardControllerNode::onLandDetected, this, std::placeholders::_1));
+  ack_sub_ = create_subscription<VehicleCommandAck>("/fmu/out/vehicle_command_ack", px4OutQos(),
+      std::bind(&OffboardControllerNode::onCommandAck, this, std::placeholders::_1));
 
   offboard_mode_pub_ = create_publisher<OffboardControlMode>("/fmu/in/offboard_control_mode",
       px4SetpointQos());
@@ -316,6 +319,7 @@ OffboardControllerNode::CallbackReturn OffboardControllerNode::on_cleanup(
   status_sub_.reset();
   position_sub_.reset();
   land_sub_.reset();
+  ack_sub_.reset();
   offboard_mode_pub_.reset();
   setpoint_pub_.reset();
   command_pub_.reset();
@@ -389,6 +393,21 @@ void OffboardControllerNode::onLandDetected(const VehicleLandDetected::SharedPtr
   vehicle_.landed = msg->landed;
 }
 
+void OffboardControllerNode::onCommandAck(const VehicleCommandAck::SharedPtr msg)
+{
+  // Round trip measured entirely on this host's steady clock, so unlike the
+  // timestamp-based latency it does not depend on the uXRCE-DDS time sync.
+  // It includes PX4's command handling time in commander.
+  const auto it = command_sent_at_.find(msg->command);
+  if (it == command_sent_at_.end()) {
+    return;
+  }
+  pending_rtt_ms_ = (steadyNow() - it->second) * 1e3;
+  pending_ack_command_ = msg->command;
+  pending_ack_result_ = msg->result;
+  command_sent_at_.erase(it);
+}
+
 bool OffboardControllerNode::planTakeoff(std::string & error)
 {
   const Eigen::Vector3d start = vehicle_.position;
@@ -450,6 +469,7 @@ void OffboardControllerNode::publishCommand(uint16_t command, float param1, floa
   msg.source_system = 1;
   msg.source_component = 1;
   msg.from_external = true;
+  command_sent_at_[command] = steadyNow();
   command_pub_->publish(msg);
 }
 
@@ -639,6 +659,11 @@ void OffboardControllerNode::controlStep()
   st.px4_position_sample_us = last_px4_position_sample_;
   st.position_receive_latency_ms = last_position_latency_ms_;
   st.loop_period_ms = loop_period_ms;
+  st.command_rtt_ms = pending_rtt_ms_;
+  st.acked_command = pending_ack_command_;
+  st.ack_result = pending_ack_result_;
+  pending_rtt_ms_ = -1.0;
+  pending_ack_command_ = 0;
   st.nav_state = last_status_ ? last_status_->nav_state : 0;
   st.armed = vehicle_.armed;
   st.geofence_breach = breach;

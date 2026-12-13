@@ -31,7 +31,7 @@ offboard_controller:
     mpc:
       horizon: 20
       dt: 0.1
-      tau_xy: 0.3                    # identified from SITL data, see results/sysid
+      tau_xy: 0.3                    # tuning value; see results/sysid for the SITL fit
       tau_z: 0.3
       q_pos: 10.0
       q_vel: 1.0

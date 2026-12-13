@@ -43,6 +43,7 @@ TABLE_KEYS = [
     'setpoint_mean_rate_hz', 'setpoint_std_period_ms', 'setpoint_p99_abs_dev_ms',
     'setpoint_max_period_ms', 'loop_period_std_ms', 'loop_period_p99_abs_dev_ms',
     'latency_median_ms', 'latency_p99_ms', 'latency_sync_outlier_fraction',
+    'command_rtt_median_ms', 'command_rtt_max_ms',
     'mpc_solve_mean_ms', 'mpc_solve_p99_ms', 'mpc_solve_max_ms',
 ]
 
@@ -101,6 +102,7 @@ def controller_table(summaries, out_dir):
         'Loop period std [ms]': ms('loop_period_std_ms', 2),
         'Latency median / p99 [ms]': pair('latency_median_ms', 'latency_p99_ms', 2),
         'Latency samples excluded (time-sync)': ms('latency_sync_outlier_fraction', 3),
+        'Command RTT median / max [ms]': pair('command_rtt_median_ms', 'command_rtt_max_ms', 1),
         'MPC solve mean / p99 [ms]': pair('mpc_solve_mean_ms', 'mpc_solve_p99_ms', 3),
     })
     with open(os.path.join(out_dir, 'metrics_by_controller.md'), 'w') as f:

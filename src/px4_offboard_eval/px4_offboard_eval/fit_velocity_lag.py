@@ -2,10 +2,11 @@
 
 Model (per axis):  v' = (u(t - d) - v) / tau
 where u is the velocity setpoint sent to PX4 and v the estimated velocity.
-For each candidate dead time d (multiples of the logging period) tau is
-fitted by least squares on finite differences; the (d, tau) pair with the
-best R^2 is reported. Uses the TAKEOFF and MISSION phases of MPC runs, where
-the node commands velocities directly.
+Output-error fit: for every (d, tau) on a grid the model is simulated from
+the logged setpoints and the RMS difference to the logged velocity is
+computed; the best pair is reported per axis. Uses the MISSION
+phase of MPC runs (where the node commands velocities) and the recorder's
+monotonic receive times as the time base.
 
 Usage:
   ros2 run px4_offboard_eval fit_velocity_lag --runs runs/sysid --out results/sysid
@@ -24,26 +25,18 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 
-def fit_axis(t, u, v, max_delay_steps=15):
-    """Return best fit dict for one axis given equally indexed samples."""
-    dt = np.diff(t)
-    dv = np.diff(v)
+def fit_axis(t, u, v, taus=None, max_delay_steps=25):
+    """Grid-search output-error fit; returns dict with tau_s, delay_steps, rmse, r2."""
+    if taus is None:
+        taus = np.arange(0.02, 1.5, 0.01)
     best = None
+    var = float(np.var(v))
     for d in range(max_delay_steps + 1):
-        if d >= len(u) - 2:
-            break
-        # v[k+1] - v[k] = dt_k / tau * (u[k-d] - v[k])
-        x = (dt[d:] * (u[:len(u) - 1 - d] - v[d:-1]))
-        y = dv[d:]
-        if np.dot(x, x) <= 0:
-            continue
-        k = float(np.dot(x, y) / np.dot(x, x))  # 1/tau
-        resid = y - k * x
-        ss_tot = float(np.sum((y - y.mean()) ** 2))
-        r2 = 1.0 - float(np.sum(resid ** 2)) / ss_tot if ss_tot > 0 else float('nan')
-        cand = {'delay_steps': d, 'tau_s': 1.0 / k if k > 0 else float('inf'), 'r2': r2}
-        if best is None or r2 > best['r2']:
-            best = cand
+        for tau in taus:
+            err = float(np.sqrt(np.mean((simulate(t, u, v[0], tau, d) - v) ** 2)))
+            if best is None or err < best['rmse']:
+                best = {'delay_steps': d, 'tau_s': float(tau), 'rmse': err}
+    best['r2'] = 1.0 - best['rmse'] ** 2 / var if var > 0 else float('nan')
     return best
 
 
@@ -69,10 +62,8 @@ def main():
         s = pd.read_csv(path)
         if s.empty or s['controller'].iloc[0] != 'mpc':
             continue
-        s = s[s['state'].isin(['TAKEOFF', 'MISSION']) & (s['published'] == 1)]
-        # Only rows with a fresh estimate (PX4 publishes local position at ~50-100 Hz).
-        s = s.drop_duplicates(subset=['px4_ts_us'])
-        frames.append(s)
+        s = s[s['state'].isin(['MISSION']) & (s['published'] == 1)]
+        frames.append(s.reset_index(drop=True))
     if not frames:
         raise SystemExit('no MPC runs found')
 
@@ -83,19 +74,25 @@ def main():
                                         ('z', 'cvz', 'vz')]):
         fits = []
         for s in frames:
-            # Timestamps of the PX4 samples give the true spacing of the velocity data.
-            t = s['px4_sample_us'].to_numpy() * 1e-6
+            t = s['recv_time_s'].to_numpy()
             fits.append(fit_axis(t, s[uc].to_numpy(), s[vc].to_numpy()))
         taus = np.array([f['tau_s'] for f in fits])
         delays = np.array([f['delay_steps'] for f in fits])
         r2 = np.array([f['r2'] for f in fits])
-        t = first['px4_sample_us'].to_numpy() * 1e-6
+        t = first['recv_time_s'].to_numpy()
         period = float(np.median(np.diff(t)))
+        rm = np.array([f['rmse'] for f in fits])
+        # The MPC model has no dead time, so also report the best pure lag.
+        lag_only = [fit_axis(s['recv_time_s'].to_numpy(), s[uc].to_numpy(), s[vc].to_numpy(),
+                             max_delay_steps=0) for s in frames]
         result[axis] = {'tau_s_mean': float(taus.mean()), 'tau_s_std': float(taus.std()),
+                        'rmse_mps_mean': float(rm.mean()),
                         'delay_steps_median': int(np.median(delays)),
                         'sample_period_s': period,
                         'delay_s_median': float(np.median(delays) * period),
-                        'r2_mean': float(r2.mean())}
+                        'r2_mean': float(r2.mean()),
+                        'no_delay_tau_s_mean': float(np.mean([f['tau_s'] for f in lag_only])),
+                        'no_delay_rmse_mps_mean': float(np.mean([f['rmse'] for f in lag_only]))}
         sim = simulate(t, first[uc].to_numpy(), first[vc].iloc[0], fits[0]['tau_s'],
                        fits[0]['delay_steps'])
         axes[i].plot(t - t[0], first[uc], 'k:', lw=1, label='setpoint u (MPC)')
