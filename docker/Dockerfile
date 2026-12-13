@@ -95,6 +95,7 @@ COPY --from=ws /ws/install /ws/install
 COPY docker/entrypoint.sh /entrypoint.sh
 ENV PX4_DIR=/opt/px4 \
     XRCE_AGENT=/opt/xrce-agent/bin/MicroXRCEAgent \
+    PX4_SITL_REQUIRED=1 \
     LD_LIBRARY_PATH=/opt/px4/build/px4_sitl_default/OpticalFlow/install/lib
 # The agent bundles its own Fast DDS; sitl.launch.py puts /opt/xrce-agent/lib on
 # LD_LIBRARY_PATH for the agent process only, so ROS nodes keep Jazzy's copy.

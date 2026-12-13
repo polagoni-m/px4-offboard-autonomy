@@ -5,7 +5,9 @@ and the offboard controller, then asserts that the controller's state machine
 passes through TAKEOFF and LANDING and ends in COMPLETE (landed and disarmed)
 within the timeout, and that the vehicle actually reached the hover altitude.
 
-Skipped when no PX4 SITL build is available (PX4_DIR, default ~/px4/PX4-Autopilot).
+Skipped when no PX4 SITL build is available (PX4_DIR, default ~/px4/PX4-Autopilot),
+unless PX4_SITL_REQUIRED=1 is set (as in the Docker image), in which case a
+missing PX4 build or agent is a test failure rather than a skip.
 """
 
 import os
@@ -27,6 +29,7 @@ PX4_BIN = os.path.join(PX4_DIR, 'build', 'px4_sitl_default', 'bin', 'px4')
 AGENT = os.environ.get('XRCE_AGENT', 'MicroXRCEAgent')
 SITL_AVAILABLE = os.path.isfile(PX4_BIN) and (
     shutil.which(AGENT) is not None or os.path.isfile(AGENT))
+SITL_REQUIRED = os.environ.get('PX4_SITL_REQUIRED', '0') == '1'
 TIMEOUT_S = 200.0
 HOVER_ALTITUDE = 2.5
 
@@ -46,7 +49,8 @@ def generate_test_description():
     return LaunchDescription([mission, launch_testing.actions.ReadyToTest()])
 
 
-@unittest.skipUnless(SITL_AVAILABLE, f'PX4 SITL not found at {PX4_BIN} or agent {AGENT} missing')
+@unittest.skipUnless(SITL_AVAILABLE or SITL_REQUIRED,
+                     f'PX4 SITL not found at {PX4_BIN} or agent {AGENT} missing')
 class TestTakeoffHoverLand(unittest.TestCase):
 
     @classmethod
@@ -58,6 +62,9 @@ class TestTakeoffHoverLand(unittest.TestCase):
         rclpy.shutdown()
 
     def test_takeoff_hover_land(self):
+        self.assertTrue(SITL_AVAILABLE,
+                        f'PX4_SITL_REQUIRED=1 but PX4 SITL not found at {PX4_BIN} '
+                        f'or agent {AGENT} missing')
         from px4_offboard_interfaces.msg import TrackingStatus
 
         node = rclpy.create_node('sitl_hover_test')
