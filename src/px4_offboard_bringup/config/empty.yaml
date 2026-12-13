@@ -1,0 +1,3 @@
+# Intentionally empty: default for the `extra_params_file` launch argument.
+/**:
+  ros__parameters: {}

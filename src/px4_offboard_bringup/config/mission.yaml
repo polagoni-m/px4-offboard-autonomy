@@ -1,0 +1,72 @@
+# Parameters for px4_offboard_control/offboard_controller.
+# Frame: local ENU (x East, y North, z Up), origin = PX4 EKF origin = vehicle
+# spawn point = Gazebo world origin. Units: m, s.
+offboard_controller:
+  ros__parameters:
+    controller: baseline_ff          # baseline_ff | baseline_pos | mpc
+    control_rate_hz: 50.0
+
+    takeoff:
+      altitude: 3.0
+      max_velocity: 1.0
+      max_acceleration: 1.0
+
+    mission:
+      validate: true
+      # Flat list of x, y, z triples. The mission starts at the takeoff point
+      # (0, 0, takeoff.altitude) and the vehicle lands at the last waypoint.
+      waypoints: [ 8.0, 0.0, 3.0,
+                  10.0, 5.0, 4.0,
+                   6.0, 9.0, 5.0,
+                   0.0, 8.0, 4.0,
+                  -3.0, 3.0, 3.0,
+                   0.0, 0.0, 3.0]
+
+    trajectory:
+      order: 4                       # 4 = minimum snap, 3 = minimum jerk
+      max_velocity: 2.5
+      max_acceleration: 2.0
+      limit_utilisation: 0.95
+
+    mpc:
+      horizon: 20
+      dt: 0.1
+      tau_xy: 0.3                    # identified from SITL data, see results/sysid
+      tau_z: 0.3
+      q_pos: 10.0
+      q_vel: 1.0
+      r_u: 0.5
+      r_du: 2.0
+      terminal_scale: 5.0
+      v_max_xy: 4.0
+      v_max_z: 2.0
+      a_max_xy: 4.0
+      a_max_z: 3.0
+
+    geofence:
+      min: [-8.0, -5.0, -1.0]
+      max: [15.0, 14.0, 8.0]
+      margin: 0.5
+      lookahead_s: 1.0
+
+    obstacles:
+      # Vertical cylinders, x, y, radius, height per obstacle; must match worlds/obstacle_course.sdf
+      names: [pillar_center, pillar_east, pillar_north, crate]
+      cylinders: [ 4.0,  4.0, 0.8, 8.0,
+                  12.0,  1.5, 0.5, 6.0,
+                   3.0, 11.5, 0.5, 6.0,
+                   4.0,  0.0, 0.6, 1.5]
+      clearance: 1.5
+
+    state_machine:
+      preflight_timeout_s: 120.0
+      offboard_timeout_s: 15.0
+      arming_timeout_s: 15.0
+      phase_timeout_margin_s: 20.0
+      landing_timeout_s: 60.0
+      position_timeout_s: 0.5
+      arrival_tolerance_m: 0.5
+
+    fault:
+      stop_stream_after_s: -1.0      # >= 0: stop the setpoint stream this long after MISSION starts
+      drop_position_after_s: -1.0    # >= 0: ignore vehicle_local_position this long after MISSION starts

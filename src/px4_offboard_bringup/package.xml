@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>px4_offboard_bringup</name>
+  <version>0.1.0</version>
+  <description>
+    Launch files, world and parameters to run PX4 SITL (gz_x500, headless Gazebo Harmonic),
+    the Micro XRCE-DDS Agent and the offboard controller, plus a SITL integration test.
+  </description>
+  <maintainer email="polagoni-m@users.noreply.github.com">polagoni-m</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>lifecycle_msgs</exec_depend>
+  <exec_depend>px4_offboard_control</exec_depend>
+  <exec_depend>px4_offboard_eval</exec_depend>
+  <exec_depend>px4_offboard_interfaces</exec_depend>
+
+  <test_depend>ament_cmake_xmllint</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>launch_testing</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>std_msgs</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

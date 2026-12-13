@@ -1,0 +1,11 @@
+# Geofence failsafe scenario: the eastern fence wall is moved to x = 9 m while
+# the mission still flies to x = 10 m, and plan validation is switched off so
+# the mission is accepted. The runtime check (position + 1 s velocity
+# look-ahead) must detect the breach and command a landing.
+offboard_controller:
+  ros__parameters:
+    mission:
+      validate: false
+    geofence:
+      min: [-8.0, -5.0, -1.0]
+      max: [9.0, 14.0, 8.0]

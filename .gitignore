@@ -1,0 +1,23 @@
+# colcon
+build/
+install/
+log/
+
+# vcs-imported dependencies (see dependencies.repos)
+src/px4_msgs/
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# raw run data (processed results live in results/)
+runs/
+*.db3
+*.mcap
+
+# editors
+.vscode/
+.idea/
+*.swp

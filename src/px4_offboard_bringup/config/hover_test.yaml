@@ -1,0 +1,8 @@
+# Integration-test mission: takeoff to 2.5 m, hover 5 s, land. No waypoints.
+offboard_controller:
+  ros__parameters:
+    takeoff:
+      altitude: 2.5
+      hover_s: 5.0
+    mission:
+      enabled: false
