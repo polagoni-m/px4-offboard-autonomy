@@ -1,0 +1,75 @@
+# Requirement -> gtest cases (C++ unit tests of src/px4_offboard_control).
+#
+# gtest names cannot carry markers, so the link lives here. Patterns are
+# fnmatch globs on "<classname>.<test name>" as written in the gtest XML,
+# e.g. "px4_offboard_control.StateMachine.ArmingTimeoutAborts" or, for
+# parameterised tests, "...MinJerkAndMinSnap/TrajectoryOrderTest.PassesThroughWaypoints/0".
+# The matrix reports any pattern that matches no executed test, so a renamed
+# or deleted test cannot silently drop out of the evidence.
+map:
+  FC-TRK-005:
+    - '*TrajectoryOrderTest.PassesThroughWaypoints/*'
+    - '*TrajectoryOrderTest.StartsAndEndsAtRest/*'
+    - '*TrajectoryOrderTest.RespectsVelocityAndAccelerationLimits/*'
+    - '*TrajectoryOrderTest.ContinuousUpToOrderTwoRMinusTwoAtKnots/*'
+    - '*.Trajectory.MinimumSnapMatchesClosedForm'
+    - '*.Trajectory.RejectsInvalidInput'
+  FC-MPC-002:
+    - '*.Mpc.InfeasibleInitialVelocityFallsBackSafely'
+    - '*.Mpc.RejectsShortReference'
+  FC-MPC-003:
+    - '*.Mpc.SatisfiesInputAndAccelerationConstraints'
+    - '*.Mpc.ExactDiscretisationMatchesFineIntegration'
+  FC-FS-002:
+    - '*.StateMachine.PositionLossInFlightTriggersFailsafeLand'
+    - '*.StateMachine.StalePositionCountsAsLost'
+  FC-FS-003:
+    - '*.Geofence.LookaheadCatchesImminentBreach'
+    - '*.Geofence.NonFinitePositionIsOutside'
+    - '*.StateMachine.GeofenceBreachTriggersFailsafeLand'
+  FC-FS-005:
+    - '*.StateMachine.Px4LeavingOffboardHandsOverControl'
+  FC-MODE-001:
+    - '*.StateMachine.NominalMissionReachesComplete'
+    - '*.StateMachine.OffboardRequestIsRetriedThenTimesOut'
+  FC-MODE-002:
+    - '*.StateMachine.ArmIsNeverRequestedBeforePx4ConfirmsOffboard'
+    - '*.StateMachine.LeavingOffboardWhileArmingAborts'
+  FC-MODE-003:
+    - '*.StateMachine.NominalMissionReachesComplete'
+    - '*.StateMachine.HoverOnlyGoesFromTakeoffToLanding'
+  FC-MODE-004:
+    - '*.StateMachine.OffboardRequestIsRetriedThenTimesOut'
+    - '*.StateMachine.LandCommandRetriedWhilePx4StillInOffboard'
+    - '*.StateMachine.LandedButArmedRequestsDisarmAfterWait'
+  FC-MODE-005:
+    - '*.StateMachine.PreflightTimeoutAborts'
+    - '*.StateMachine.ArmingTimeoutAborts'
+    - '*.StateMachine.MissionTimeoutLands'
+    - '*.StateMachine.UnexpectedDisarmAborts'
+    - '*.StateMachine.FailsafeLandEndsAborted'
+    - '*.StateMachine.ExternalAbortOnGroundAndInAir'
+  FC-START-001:
+    - '*.NodeConfigure.ValidParametersConfigure'
+    - '*.NodeConfigure.RejectsUnknownController'
+    - '*.NodeConfigure.RejectsControlRateBelowPx4Minimum'
+    - '*.NodeConfigure.RejectsMalformedWaypoints'
+    - '*.NodeConfigure.RejectsMalformedGeofence'
+    - '*.NodeConfigure.RejectsMalformedObstacles'
+    - '*.NodeConfigure.RejectsMalformedStep'
+    - '*.NodeConfigure.RejectsStepOutsideHover'
+    - '*.NodeConfigure.RejectsNegativeCommandDelay'
+  FC-START-002:
+    - '*.Geofence.ValidateRejectsPathThroughObstacle'
+    - '*.Geofence.ValidateRejectsPathLeavingFence'
+    - '*.Geofence.ValidateAcceptsPathAroundObstacle'
+    - '*.NodeConfigure.RejectsMissionThroughObstacle'
+    - '*.NodeConfigure.RejectsMissionLeavingGeofence'
+  FC-START-003:
+    - '*.StateMachine.WaitsForPreflightChecksBeforeRequestingOffboard'
+    - '*.StateMachine.WaitsForValidPositionBeforeRequestingOffboard'
+  FC-IF-001:
+    - '*.Frames.EnuToNedAxes'
+    - '*.Frames.RoundTrip'
+    - '*.Frames.YawConversion'
+    - '*.Frames.WrapAngle'

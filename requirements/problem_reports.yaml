@@ -1,0 +1,69 @@
+# Problem reports: one entry per observed deviation, written after the run.
+# A FAIL is never fixed by changing a limit in flight_control.yaml; it gets a
+# report here with the evidence and the root cause (or the best hypothesis),
+# and vnv/matrix.py shows it next to the failing requirement.
+#
+# Fields: id, requirements (ids it explains; may be empty for tool issues),
+# status (open | analysed | accepted), opened, summary, evidence, root_cause,
+# next_steps.
+
+reports:
+  - id: PR-001
+    requirements: [FC-TRK-004]
+    status: open
+    opened: '2026-12-13'
+    summary: >-
+      Takeoff RMS error is 0.67-0.74 m (baseline_ff) and 1.11-1.14 m (mpc),
+      above the 0.50 m limit in all 6 nominal runs. Known before the run
+      (ab601c8: 0.70 m / 1.09 m); the limit was kept as the design intent.
+    evidence: results/vnv/traceability_matrix.csv (FC-TRK-004), runs/vnv/nominal/*/status.csv
+    root_cause: >-
+      The takeoff reference starts moving as soon as the vehicle is armed, but
+      the x500 stays on the ground for roughly the first seconds while thrust
+      builds, so the error grows before the vehicle can respond. The MPC is
+      worse because its input-rate constraint |u - v| <= tau * a_max limits the
+      commanded velocity while the measured velocity is still zero.
+    next_steps: >-
+      Start the takeoff reference at liftoff (land detector says airborne) or
+      begin with a hold segment; relax the MPC rate constraint during TAKEOFF.
+      Re-fly and re-verify against the unchanged 0.50 m limit.
+
+  - id: PR-002
+    requirements: [FC-TRK-003]
+    status: analysed
+    opened: '2026-12-13'
+    summary: >-
+      One of three MPC nominal runs (nominal_mpc_seed1) had a mission RMS error
+      of 0.147 m (limit 0.10 m); the other two had 0.055 m and 0.051 m.
+    evidence: >-
+      runs/vnv/nominal/nominal_mpc_seed1/status.csv; same run, compared with
+      seeds 2 and 3: setpoint period std 1.28 ms vs 0.36 / 0.42 ms, MPC solve
+      p99 0.49 ms vs 0.19 / 0.22 ms, setpoint priming 2.04 s vs 1.05 / 1.03 s,
+      reference-to-velocity lag 0.12 s vs 0.07 s (analyzer debrief).
+    root_cause: >-
+      Hypothesis, not proven: host load on the WSL2 machine during the first run
+      of the batch (all timing indicators of that run are worse, and seeds 2-3
+      of the same build are well inside the limit). The run is kept as
+      evidence; it is not re-flown to replace it.
+    next_steps: >-
+      Fly more MPC seeds with host load recorded (CPU, steal time) next to the
+      run; if the failure repeats on an idle host, treat it as a controller
+      robustness problem (timing sensitivity of the MPC).
+
+  - id: PR-003
+    requirements: []
+    status: open
+    opened: '2026-12-13'
+    summary: >-
+      Telemetry analyzer, dropouts check: 3 false positives in 22 runs without
+      an injected dropout (gaps of 113, 154 and 679 ms).
+    evidence: results/vnv/analyzer_eval_runs.csv (fault_thrust_mpc_seed1, fault_thrust_mild_*_seed1)
+    root_cause: >-
+      The check uses the recorder's receive time. In all three runs the message
+      timestamps stamped by the node stay at 20 ms spacing through the gap and
+      the samples arrive afterwards in a burst (< 1 ms apart): the recorder
+      process stalled, the node did not stop publishing.
+    next_steps: >-
+      Measure gaps on the publisher timestamp (px4_timestamp_us) and report
+      receive-side gaps as a separate logging-health item; re-run the
+      evaluation on new runs, not on these, to score the change.
