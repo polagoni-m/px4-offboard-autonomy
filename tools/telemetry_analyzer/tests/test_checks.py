@@ -118,3 +118,11 @@ def test_resample_and_high_pass():
     hp = checks.high_pass(np.full(50, 3.0), RATE, 1.0)
     assert np.allclose(hp, 0.0)
     assert np.allclose(checks.moving_average(np.arange(5.0), 1), np.arange(5.0))
+
+
+def test_lag_of_signal_with_nan_is_nan():
+    t = np.arange(0.0, 20.0, 0.02)
+    x = np.sin(t)
+    y = np.roll(x, 5)
+    y[100] = np.nan
+    assert math.isnan(checks.estimate_lag(x, y, 50.0).lag_s)

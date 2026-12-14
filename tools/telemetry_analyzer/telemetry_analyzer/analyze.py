@@ -59,6 +59,17 @@ def _entries(status) -> Dict[str, float]:
     return out
 
 
+def _not_computable(check: str, metric: str, value: float, what: str) -> Optional[CheckResult]:
+    """N/A result if the metric is NaN / inf (NaN in the logged data, constant signal).
+
+    A NaN compares False against every limit, so without this a tracking or
+    oscillation check would report OK on data it could not evaluate.
+    """
+    if value is None or not np.isfinite(value):
+        return CheckResult(check, 'N/A', math.nan, '', metric, f'{what} not computable')
+    return None
+
+
 def analyze_run(run_dir: str, limits: Optional[Dict] = None) -> Analysis:
     lim = limits or load_limits()
     run = load_run(run_dir)
@@ -84,8 +95,10 @@ def analyze_run(run_dir: str, limits: Optional[Dict] = None) -> Analysis:
     c = lim['checks']['tracking']
     if t.size:
         ts = checks.tracking_error(pos, ref)
+        na = (_not_computable('tracking', 'rmse_m', ts.rmse_m, 'tracking error')
+              or _not_computable('tracking', 'rmse_m', ts.max_error_m, 'tracking error'))
         bad = ts.rmse_m > c['rmse_m'] or ts.max_error_m > c['max_error_m']
-        results.append(CheckResult(
+        results.append(na or CheckResult(
             'tracking', 'FLAG' if bad else 'OK', ts.rmse_m,
             f'RMSE <= {c["rmse_m"]} m and max <= {c["max_error_m"]} m', 'rmse_m',
             f'RMSE {ts.rmse_m:.3f} m, max {ts.max_error_m:.3f} m over {phase}',
@@ -102,7 +115,7 @@ def analyze_run(run_dir: str, limits: Optional[Dict] = None) -> Analysis:
         _, me = checks.resample(t, seg[cols_m].to_numpy(), rate)
         le = checks.estimate_lag(cm, me, rate, c['search_s'])
         bad = not (le.lag_s <= c['max_lag_s'])
-        results.append(CheckResult(
+        results.append(_not_computable('lag', 'lag_s', le.lag_s, 'lag') or CheckResult(
             'lag', 'FLAG' if bad else 'OK', le.lag_s, f'<= {c["max_lag_s"]} s', 'lag_s',
             f'measured {c["signal"]} lags the command by {le.lag_s * 1e3:.0f} ms '
             f'(peak correlation {le.peak_correlation:.2f})', checks.as_dict(le)))
@@ -117,7 +130,11 @@ def analyze_run(run_dir: str, limits: Optional[Dict] = None) -> Analysis:
         os_ = checks.oscillation(err, rate, tuple(c['band_hz']), c['hp_window_s'],
                                  c['peak_bw_hz'])
         bad = os_.hp_rms_m > c['max_hp_rms_m'] and os_.peak_fraction > c['min_peak_fraction']
-        results.append(CheckResult(
+        # A zero high-passed error has no spectral peak (peak share NaN): nothing oscillates.
+        na = _not_computable('oscillation', 'hp_rms_m', os_.hp_rms_m, 'high-passed error')
+        if na is None and os_.hp_rms_m > c['max_hp_rms_m']:
+            na = _not_computable('oscillation', 'hp_rms_m', os_.peak_fraction, 'spectral peak')
+        results.append(na or CheckResult(
             'oscillation', 'FLAG' if bad else 'OK', os_.hp_rms_m,
             f'flag if hp RMS > {c["max_hp_rms_m"]} m and peak share > {c["min_peak_fraction"]}',
             'hp_rms_m',
@@ -145,7 +162,8 @@ def analyze_run(run_dir: str, limits: Optional[Dict] = None) -> Analysis:
         sat = checks.saturation_duty(u.thrust[air], thr_max, motors, c['motor_limit'],
                                      c['thrust_tol'])
         bad = not (sat.duty <= c['max_duty'])
-        results.append(CheckResult(
+        results.append(_not_computable('saturation', 'saturation_duty', sat.duty,
+                                       'saturation duty (no airborne samples)') or CheckResult(
             'saturation', 'FLAG' if bad else 'OK', sat.duty, f'<= {c["max_duty"]}',
             'saturation_duty',
             f'{sat.duty * 100:.1f} % of airborne time saturated (thrust at MPC_THR_MAX = '

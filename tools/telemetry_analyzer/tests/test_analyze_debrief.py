@@ -83,6 +83,19 @@ def test_missing_data_is_not_evaluated(tmp_path):
     assert all(r.verdict == 'N/A' for r in a.results)
 
 
+def test_nan_metrics_are_not_evaluated_not_ok(tmp_path):
+    # NaN positions (no valid estimate) must not compare as "within the limit".
+    d = make_run(str(tmp_path / 'nan_mpc_seed1'))
+    st = pd.read_csv(os.path.join(d, 'status.csv'))
+    st.loc[st['state'] == 'MISSION', ['px', 'vx']] = np.nan
+    st.to_csv(os.path.join(d, 'status.csv'), index=False)
+    v = {r.check: r.verdict for r in analyze_run(d).results}
+    assert v['tracking'] == 'N/A'
+    assert v['lag'] == 'N/A'
+    assert v['oscillation'] == 'N/A'
+    assert v['dropouts'] == 'OK'
+
+
 def test_debrief_writes_markdown_html_png(tmp_path):
     run = make_run(str(tmp_path / 'osc_run'), osc_amp=0.08)
     a = analyze_run(run)

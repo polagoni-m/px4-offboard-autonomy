@@ -98,6 +98,8 @@ def estimate_lag(commanded: np.ndarray, measured: np.ndarray, rate_hz: float,
     m = np.asarray(measured, dtype=float)
     if c.ndim == 1:
         c, m = c[:, None], m[:, None]
+    if not (np.all(np.isfinite(c)) and np.all(np.isfinite(m))):
+        return LagEstimate(math.nan, math.nan)
     c = c - c.mean(axis=0)
     m = m - m.mean(axis=0)
     n = c.shape[0]
