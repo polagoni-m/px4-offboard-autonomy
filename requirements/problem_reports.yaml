@@ -38,7 +38,7 @@ reports:
     evidence: >-
       runs/vnv/nominal/nominal_mpc_seed1/status.csv; same run, compared with
       seeds 2 and 3: setpoint period std 1.28 ms vs 0.36 / 0.42 ms, MPC solve
-      p99 0.49 ms vs 0.19 / 0.22 ms, setpoint priming 2.04 s vs 1.05 / 1.03 s,
+      p99 0.49 ms vs 0.23 / 0.22 ms, setpoint priming 2.04 s vs 1.05 / 1.03 s,
       reference-to-velocity lag 0.12 s vs 0.07 s (analyzer debrief).
     root_cause: >-
       Hypothesis, not proven: host load on the WSL2 machine during the first run
