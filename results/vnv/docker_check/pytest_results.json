@@ -1,0 +1,983 @@
+{
+ "records": [
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_altitude_hold_steady_state",
+   "reqs": [
+    "FC-ALT-001"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-ALT-001",
+     "metric": "alt_hold_ss_error_m",
+     "value": 0.05557688290606705,
+     "limit": "<= 0.1 m",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-ALT-001",
+     "metric": "alt_hold_ss_error_m",
+     "value": 0.010184268823386581,
+     "limit": "<= 0.1 m",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_altitude_step_rise_time",
+   "reqs": [
+    "FC-ALT-002"
+   ],
+   "sitl": true,
+   "outcome": "failed",
+   "message": "E   AssertionError: FC-ALT-002 not met in 1 run(s):\nE     step_mpc_seed1: alt_step_rise_time_s = 4.239628766999999 (limit <= 2.65 s) \nE   assert not ['step_mpc_seed1: alt_step_rise_time_s = 4.239628766999999 (limit <= 2.65 s) ']",
+   "evidence": [
+    {
+     "req": "FC-ALT-002",
+     "metric": "alt_step_rise_time_s",
+     "value": 4.239628766999999,
+     "limit": "<= 2.65 s",
+     "passed": false,
+     "source": "vnv_out/runs/step/step_mpc_seed1/status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-ALT-002",
+     "metric": "alt_step_rise_time_s",
+     "value": 2.119466514999999,
+     "limit": "<= 2.65 s",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_altitude_step_overshoot",
+   "reqs": [
+    "FC-ALT-003"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-ALT-003",
+     "metric": "alt_step_overshoot_pct",
+     "value": 0.0,
+     "limit": "<= 10 %",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-ALT-003",
+     "metric": "alt_step_overshoot_pct",
+     "value": 0.0,
+     "limit": "<= 10 %",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_position_hold_steady_state",
+   "reqs": [
+    "FC-POS-001"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-POS-001",
+     "metric": "pos_hold_ss_error_m",
+     "value": 0.02137844563245123,
+     "limit": "<= 0.1 m",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-POS-001",
+     "metric": "pos_hold_ss_error_m",
+     "value": 0.029315599814294956,
+     "limit": "<= 0.1 m",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_position_step_rise_time",
+   "reqs": [
+    "FC-POS-002"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-POS-002",
+     "metric": "pos_step_rise_time_s",
+     "value": 1.1995173089999867,
+     "limit": "<= 2.8 s",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-POS-002",
+     "metric": "pos_step_rise_time_s",
+     "value": 1.3796414430000254,
+     "limit": "<= 2.8 s",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_position_step_overshoot",
+   "reqs": [
+    "FC-POS-003"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-POS-003",
+     "metric": "pos_step_overshoot_pct",
+     "value": 7.222825428470969,
+     "limit": "<= 10 %",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-POS-003",
+     "metric": "pos_step_overshoot_pct",
+     "value": 5.254437075927854,
+     "limit": "<= 10 %",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_mission_rmse",
+   "reqs": [
+    "FC-TRK-001"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-TRK-001",
+     "metric": "mission_rmse_m",
+     "value": 0.05639820644525886,
+     "limit": "<= 0.25 m",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TRK-001",
+     "metric": "mission_rmse_m",
+     "value": 0.14350707099446797,
+     "limit": "<= 0.25 m",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_baseline_ff_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_mission_max_error",
+   "reqs": [
+    "FC-TRK-002"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-TRK-002",
+     "metric": "mission_max_error_m",
+     "value": 0.229620540475135,
+     "limit": "<= 0.5 m",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TRK-002",
+     "metric": "mission_max_error_m",
+     "value": 0.25858751022774373,
+     "limit": "<= 0.5 m",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_baseline_ff_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_mpc_mission_rmse",
+   "reqs": [
+    "FC-TRK-003"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-TRK-003",
+     "metric": "mission_rmse_m",
+     "value": 0.05639820644525886,
+     "limit": "<= 0.1 m",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_takeoff_rmse",
+   "reqs": [
+    "FC-TRK-004"
+   ],
+   "sitl": true,
+   "outcome": "failed",
+   "message": "E   AssertionError: FC-TRK-004 not met in 2 run(s):\nE     nominal_mpc_seed1: takeoff_rmse_m = 1.093115003020976 (limit <= 0.5 m) \nE     nominal_baseline_ff_seed1: takeoff_rmse_m = 0.6443370364090464 (limit <= 0.5 m) \nE   assert not ['nominal_mpc_seed1: takeoff_rmse_m = 1.093115003020976 (limit <= 0.5 m) ', 'nominal_baseline_ff_seed1: takeoff_rmse_m = 0.6443370364090464 (limit <= 0.5 m) ']",
+   "evidence": [
+    {
+     "req": "FC-TRK-004",
+     "metric": "takeoff_rmse_m",
+     "value": 1.093115003020976,
+     "limit": "<= 0.5 m",
+     "passed": false,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TRK-004",
+     "metric": "takeoff_rmse_m",
+     "value": 0.6443370364090464,
+     "limit": "<= 0.5 m",
+     "passed": false,
+     "source": "vnv_out/runs/nominal/nominal_baseline_ff_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_setpoint_rate",
+   "reqs": [
+    "FC-TIM-001"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-TIM-001",
+     "metric": "setpoint_mean_rate_hz",
+     "value": 50.00120336496532,
+     "limit": "49..51 Hz",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/setpoints.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TIM-001",
+     "metric": "setpoint_mean_rate_hz",
+     "value": 50.000459814068954,
+     "limit": "49..51 Hz",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_baseline_ff_seed1/setpoints.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TIM-001",
+     "metric": "setpoint_mean_rate_hz",
+     "value": 50.00018242637619,
+     "limit": "49..51 Hz",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/setpoints.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TIM-001",
+     "metric": "setpoint_mean_rate_hz",
+     "value": 50.001336680342796,
+     "limit": "49..51 Hz",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/setpoints.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_setpoint_jitter",
+   "reqs": [
+    "FC-TIM-002"
+   ],
+   "sitl": true,
+   "outcome": "failed",
+   "message": "E   AssertionError: FC-TIM-002 not met in 1 run(s):\nE     step_mpc_seed1: setpoint_std_period_ms = 2.8896505465215068 (limit <= 2 ms) \nE   assert not ['step_mpc_seed1: setpoint_std_period_ms = 2.8896505465215068 (limit <= 2 ms) ']",
+   "evidence": [
+    {
+     "req": "FC-TIM-002",
+     "metric": "setpoint_std_period_ms",
+     "value": 0.29667470582778604,
+     "limit": "<= 2 ms",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/setpoints.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TIM-002",
+     "metric": "setpoint_std_period_ms",
+     "value": 0.4410436015693656,
+     "limit": "<= 2 ms",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_baseline_ff_seed1/setpoints.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TIM-002",
+     "metric": "setpoint_std_period_ms",
+     "value": 2.8896505465215068,
+     "limit": "<= 2 ms",
+     "passed": false,
+     "source": "vnv_out/runs/step/step_mpc_seed1/setpoints.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TIM-002",
+     "metric": "setpoint_std_period_ms",
+     "value": 0.5525474078567926,
+     "limit": "<= 2 ms",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/setpoints.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_setpoint_max_gap",
+   "reqs": [
+    "FC-TIM-003"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-TIM-003",
+     "metric": "setpoint_max_period_ms",
+     "value": 22.611974999996676,
+     "limit": "<= 100 ms",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/setpoints.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TIM-003",
+     "metric": "setpoint_max_period_ms",
+     "value": 26.397584999983792,
+     "limit": "<= 100 ms",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_baseline_ff_seed1/setpoints.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TIM-003",
+     "metric": "setpoint_max_period_ms",
+     "value": 39.74270599999841,
+     "limit": "<= 100 ms",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/setpoints.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-TIM-003",
+     "metric": "setpoint_max_period_ms",
+     "value": 27.695027999982358,
+     "limit": "<= 100 ms",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/setpoints.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_mpc_solve_time",
+   "reqs": [
+    "FC-MPC-001"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-MPC-001",
+     "metric": "mpc_solve_p99_ms",
+     "value": 0.21262328,
+     "limit": "<= 5 ms",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-MPC-001",
+     "metric": "mpc_solve_p99_ms",
+     "value": 0.59258368,
+     "limit": "<= 5 ms",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_mpc_solved_fraction",
+   "reqs": [
+    "FC-MPC-002"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-MPC-002",
+     "metric": "mpc_solved_fraction",
+     "value": 1.0,
+     "limit": ">= 0.999",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-MPC-002",
+     "metric": "mpc_solved_fraction",
+     "value": 1.0,
+     "limit": ">= 0.999",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_link_loss_px4_lands",
+   "reqs": [
+    "FC-FS-001"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-FS-001",
+     "metric": "px4_mode_change_delay_s",
+     "value": 1.0418813640000053,
+     "limit": "<= 1.5 s",
+     "passed": true,
+     "source": "vnv_out/runs/failsafe/link_loss_mpc_seed1/vehicle_status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_position_loss_node_reaction",
+   "reqs": [
+    "FC-FS-002"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-FS-002",
+     "metric": "node_reaction_delay_s",
+     "value": 0.48018138300000146,
+     "limit": "<= 1 s",
+     "passed": true,
+     "source": "vnv_out/runs/failsafe/position_loss_mpc_seed1/events.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_geofence_excursion",
+   "reqs": [
+    "FC-FS-003"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-FS-003",
+     "metric": "geofence_excursion_m",
+     "value": 0.3284635543823242,
+     "limit": "<= 0.5 m",
+     "passed": true,
+     "source": "vnv_out/runs/failsafe/geofence_mpc_seed1/status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_failsafe_landed_and_disarmed",
+   "reqs": [
+    "FC-FS-004"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-FS-004",
+     "metric": "landed_disarmed_after_s",
+     "value": 9.838114383999994,
+     "limit": "<= 20 s",
+     "passed": true,
+     "source": "vnv_out/runs/failsafe/link_loss_mpc_seed1/vehicle_status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-FS-004",
+     "metric": "landed_disarmed_after_s",
+     "value": 9.654862496000021,
+     "limit": "<= 20 s",
+     "passed": true,
+     "source": "vnv_out/runs/failsafe/position_loss_mpc_seed1/vehicle_status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-FS-004",
+     "metric": "landed_disarmed_after_s",
+     "value": 8.133591932000002,
+     "limit": "<= 20 s",
+     "passed": true,
+     "source": "vnv_out/runs/failsafe/geofence_mpc_seed1/vehicle_status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_no_setpoints_after_px4_takes_over",
+   "reqs": [
+    "FC-FS-005"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-FS-005",
+     "metric": "setpoints_after_px4_failsafe",
+     "value": 0,
+     "limit": "== 0",
+     "passed": true,
+     "source": "vnv_out/runs/failsafe/link_loss_mpc_seed1/setpoints.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-FS-005",
+     "metric": "setpoints_after_px4_failsafe",
+     "value": 0,
+     "limit": "== 0",
+     "passed": true,
+     "source": "vnv_out/runs/failsafe/geofence_mpc_seed1/setpoints.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_offboard_requested_after_priming",
+   "reqs": [
+    "FC-MODE-001"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-MODE-001",
+     "metric": "setpoint_priming_s",
+     "value": 1.0469425369999996,
+     "limit": ">= 1 s",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/vehicle_status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-MODE-001",
+     "metric": "setpoint_priming_s",
+     "value": 1.020317899999995,
+     "limit": ">= 1 s",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_baseline_ff_seed1/vehicle_status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-MODE-001",
+     "metric": "setpoint_priming_s",
+     "value": 3.0456215410000027,
+     "limit": ">= 1 s",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/vehicle_status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-MODE-001",
+     "metric": "setpoint_priming_s",
+     "value": 1.0419607110000015,
+     "limit": ">= 1 s",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/vehicle_status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_armed_only_in_offboard",
+   "reqs": [
+    "FC-MODE-002"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-MODE-002",
+     "metric": "armed_outside_offboard_samples",
+     "value": 0,
+     "limit": "== 0",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/vehicle_status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-MODE-002",
+     "metric": "armed_outside_offboard_samples",
+     "value": 0,
+     "limit": "== 0",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_baseline_ff_seed1/vehicle_status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-MODE-002",
+     "metric": "armed_outside_offboard_samples",
+     "value": 0,
+     "limit": "== 0",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/vehicle_status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-MODE-002",
+     "metric": "armed_outside_offboard_samples",
+     "value": 0,
+     "limit": "== 0",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/vehicle_status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_nominal_state_sequence",
+   "reqs": [
+    "FC-MODE-003"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-MODE-003",
+     "metric": "nominal_sequence_ok",
+     "value": 1,
+     "limit": "== 1",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/events.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-MODE-003",
+     "metric": "nominal_sequence_ok",
+     "value": 1,
+     "limit": "== 1",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_baseline_ff_seed1/events.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-MODE-003",
+     "metric": "nominal_sequence_ok",
+     "value": 1,
+     "limit": "== 1",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/events.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-MODE-003",
+     "metric": "nominal_sequence_ok",
+     "value": 1,
+     "limit": "== 1",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/events.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_no_offboard_before_preflight_checks",
+   "reqs": [
+    "FC-START-003"
+   ],
+   "sitl": true,
+   "outcome": "passed",
+   "message": "",
+   "evidence": [
+    {
+     "req": "FC-START-003",
+     "metric": "offboard_before_preflight_samples",
+     "value": 0,
+     "limit": "== 0",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_mpc_seed1/vehicle_status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-START-003",
+     "metric": "offboard_before_preflight_samples",
+     "value": 0,
+     "limit": "== 0",
+     "passed": true,
+     "source": "vnv_out/runs/nominal/nominal_baseline_ff_seed1/vehicle_status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-START-003",
+     "metric": "offboard_before_preflight_samples",
+     "value": 0,
+     "limit": "== 0",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_mpc_seed1/vehicle_status.csv",
+     "note": ""
+    },
+    {
+     "req": "FC-START-003",
+     "metric": "offboard_before_preflight_samples",
+     "value": 0,
+     "limit": "== 0",
+     "passed": true,
+     "source": "vnv_out/runs/step/step_baseline_ff_seed1/vehicle_status.csv",
+     "note": ""
+    }
+   ]
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_requirement_file_is_complete",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[0.1-limit0-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[0.11-limit1-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[1.0-limit2-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[0-limit3-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[50.2-limit4-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[48.9-limit5-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[nan-limit6-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[None-limit7-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check_rejects_unknown_op",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_step_response_first_order",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_step_response_overshoot_and_negative_step",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_step_response_never_reaching_90_percent",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_find_steps",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_nominal_sequence[order0-COMPLETE-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_nominal_sequence[order1-COMPLETE-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_nominal_sequence[order2-ABORTED-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_nominal_sequence[order3-COMPLETE-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_nominal_sequence[order4-COMPLETE-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_mode_and_failsafe_metrics_on_synthetic_run",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_position_loss_trigger_ignores_isolated_repeated_samples",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_matrix_verdicts",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_gtest_xml_parsing",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  }
+ ]
+}

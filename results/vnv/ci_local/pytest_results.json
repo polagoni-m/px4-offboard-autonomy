@@ -1,0 +1,428 @@
+{
+ "records": [
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_altitude_hold_steady_state",
+   "reqs": [
+    "FC-ALT-001"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_altitude_step_rise_time",
+   "reqs": [
+    "FC-ALT-002"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_altitude_step_overshoot",
+   "reqs": [
+    "FC-ALT-003"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_position_hold_steady_state",
+   "reqs": [
+    "FC-POS-001"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_position_step_rise_time",
+   "reqs": [
+    "FC-POS-002"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_position_step_overshoot",
+   "reqs": [
+    "FC-POS-003"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_mission_rmse",
+   "reqs": [
+    "FC-TRK-001"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_mission_max_error",
+   "reqs": [
+    "FC-TRK-002"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_mpc_mission_rmse",
+   "reqs": [
+    "FC-TRK-003"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal'] controller(s) ['mpc'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_takeoff_rmse",
+   "reqs": [
+    "FC-TRK-004"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_setpoint_rate",
+   "reqs": [
+    "FC-TIM-001"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal', 'step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_setpoint_jitter",
+   "reqs": [
+    "FC-TIM-002"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal', 'step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_setpoint_max_gap",
+   "reqs": [
+    "FC-TIM-003"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal', 'step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_mpc_solve_time",
+   "reqs": [
+    "FC-MPC-001"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal', 'step'] controller(s) ['mpc'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_mpc_solved_fraction",
+   "reqs": [
+    "FC-MPC-002"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal', 'step'] controller(s) ['mpc'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_link_loss_px4_lands",
+   "reqs": [
+    "FC-FS-001"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['link_loss'] controller(s) ['mpc'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_position_loss_node_reaction",
+   "reqs": [
+    "FC-FS-002"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['position_loss'] controller(s) ['mpc'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_geofence_excursion",
+   "reqs": [
+    "FC-FS-003"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['geofence'] controller(s) ['mpc'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_failsafe_landed_and_disarmed",
+   "reqs": [
+    "FC-FS-004"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['link_loss', 'position_loss', 'geofence'] controller(s) ['mpc'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_no_setpoints_after_px4_takes_over",
+   "reqs": [
+    "FC-FS-005"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['link_loss', 'geofence'] controller(s) ['mpc'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_offboard_requested_after_priming",
+   "reqs": [
+    "FC-MODE-001"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal', 'step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_armed_only_in_offboard",
+   "reqs": [
+    "FC-MODE-002"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal', 'step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_nominal_state_sequence",
+   "reqs": [
+    "FC-MODE-003"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal', 'step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_sitl_scenarios.py::test_no_offboard_before_preflight_checks",
+   "reqs": [
+    "FC-START-003"
+   ],
+   "sitl": true,
+   "outcome": "skipped",
+   "message": "Skipped: no recorded SITL run for scenario(s) ['nominal', 'step'] controller(s) ['mpc', 'baseline_ff'] under /home/mayank/ci_empty/vnv",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_requirement_file_is_complete",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[0.1-limit0-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[0.11-limit1-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[1.0-limit2-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[0-limit3-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[50.2-limit4-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[48.9-limit5-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[nan-limit6-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check[None-limit7-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_limit_check_rejects_unknown_op",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_step_response_first_order",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_step_response_overshoot_and_negative_step",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_step_response_never_reaching_90_percent",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_find_steps",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_nominal_sequence[order0-COMPLETE-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_nominal_sequence[order1-COMPLETE-True]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_nominal_sequence[order2-ABORTED-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_nominal_sequence[order3-COMPLETE-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_nominal_sequence[order4-COMPLETE-False]",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_mode_and_failsafe_metrics_on_synthetic_run",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_position_loss_trigger_ignores_isolated_repeated_samples",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_matrix_verdicts",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  },
+  {
+   "nodeid": "vnv/tests/test_vnv_tooling.py::test_gtest_xml_parsing",
+   "reqs": [],
+   "sitl": false,
+   "outcome": "passed",
+   "message": "",
+   "evidence": []
+  }
+ ]
+}

@@ -67,3 +67,28 @@ reports:
       Measure gaps on the publisher timestamp (px4_timestamp_us) and report
       receive-side gaps as a separate logging-health item; re-run the
       evaluation on new runs, not on these, to score the change.
+
+  - id: PR-004
+    requirements: [FC-ALT-002, FC-TIM-002]
+    status: open
+    opened: '2026-12-14'
+    summary: >-
+      Docker check run (results/vnv/docker_check, 1 seed per scenario):
+      step_mpc_seed1 altitude step rise time 4.24 s (limit 2.65 s) and setpoint
+      period std 2.89 ms (limit 2 ms). The committed native step runs had
+      1.34-2.22 s and <= 0.51 ms.
+    evidence: >-
+      runs/docker_check/runs/step/step_mpc_seed1 (local, not committed):
+      status.csv shows the altitude flat at about 3.87 m for about 2 s while
+      the measured vertical velocity is about 0.19 m/s; in PX4's own
+      vehicle_local_position (px4.ulg) the integral of vz over 1 s is 0.31 m
+      while z changes 0.05 m, and z_reset_counter reaches 3.
+    root_cause: >-
+      Open. PX4's estimate of height and vertical velocity disagree in that SITL
+      instance (EKF2 height resets), so the MPC, which trusts the velocity
+      estimate, stops climbing short of the target. The same run's setpoint
+      jitter points to host load as well. Not reproduced in the native runs.
+    next_steps: >-
+      Log estimator_status_flags / estimator innovations with the step runs,
+      repeat the Docker step scenario over several seeds, and check whether
+      the height resets follow host stalls.
