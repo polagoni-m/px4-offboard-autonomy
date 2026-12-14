@@ -1,0 +1,164 @@
+{
+ "run": "nominal_mpc_seed99",
+ "path": "runs/dev/gain6/nominal_mpc_seed99",
+ "ulog": "runs/dev/gain6/nominal_mpc_seed99/px4.ulg",
+ "scenario": "nominal",
+ "controller": "mpc",
+ "seed": 99,
+ "px4_params_extra": "MPC_XY_VEL_P_ACC=6",
+ "ended": "COMPLETE",
+ "started": "2026-12-13T22:28:27",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario nominal --controllers mpc --seeds 99 --px4-params \"MPC_XY_VEL_P_ACC=6\"",
+ "takeoff_px4_s": 13.616,
+ "stats": {
+  "airborne_s": 42.872,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.2874,
+  "saturation_duty": 0.0028,
+  "mpc_thr_max": 1.0,
+  "saturation_intervals": 0,
+  "rate_xy_max_rad_s": 5.4098,
+  "rate_xy_p99_rad_s": 4.888,
+  "rate_xy_rms_max_rad_s": 4.1477,
+  "lpos_max_gap_s": 0.02,
+  "cpuload_max": 0.38,
+  "command_delay": {
+   "delay_s": 0.01,
+   "rms_best": 0.0096,
+   "rms_zero": 0.0375,
+   "samples": 181
+  },
+  "setpoint_gaps": {
+   "dropout": 0,
+   "recorder_stall": 0,
+   "clock_step": 1
+  },
+  "tracking_max_error_m": 0.4073,
+  "loop_period_max_ms": 21.4106
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "OK",
+   "value": 0.1233,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.076,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "FLAG",
+   "value": 0.0805,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0028,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "rate_oscillation",
+   "subsystem": "controller",
+   "severity": "medium",
+   "t_first_bad_s": 18.444,
+   "t_rel_s": 4.828,
+   "duration_s": 33.9,
+   "value": 4.1477,
+   "threshold": 0.78,
+   "unit": "rad/s",
+   "detail": "2 s RMS of the roll/pitch rate up to 4.15 rad/s for 33.9 s",
+   "source": "ulog"
+  },
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 19.004,
+   "t_rel_s": 5.388,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "analyzer_oscillation",
+   "subsystem": "controller",
+   "severity": "medium",
+   "t_first_bad_s": 20.536,
+   "t_rel_s": 6.92,
+   "duration_s": 30.5588,
+   "value": 0.0805,
+   "threshold": null,
+   "unit": "hp_rms_m",
+   "detail": "analyzer oscillation: high-passed error RMS 8.1 cm, peak 1.25 Hz holds 99 % of in-band power, zero-crossing rate 1.31 Hz",
+   "source": "analyzer"
+  },
+  {
+   "type": "rate_spike",
+   "subsystem": "controller",
+   "severity": "high",
+   "t_first_bad_s": 24.22,
+   "t_rel_s": 10.604,
+   "duration_s": 27.108,
+   "value": 5.4098,
+   "threshold": 2.86,
+   "unit": "rad/s",
+   "detail": "roll/pitch rate peak 5.41 rad/s",
+   "source": "ulog"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 31.0562,
+   "t_rel_s": 17.4402,
+   "duration_s": 0.0,
+   "value": 0.8505,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 851 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 41.692,
+   "t_rel_s": 28.076,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  },
+  {
+   "type": "estimator_inconsistency",
+   "subsystem": "estimator",
+   "severity": "medium",
+   "t_first_bad_s": 56.824,
+   "t_rel_s": 43.208,
+   "duration_s": 1.424,
+   "value": 0.2874,
+   "threshold": 0.27,
+   "unit": "m",
+   "detail": "integral of vz over 1 s differs from the height change by 0.29 m; largest ULog sample gap in the window 8 ms",
+   "source": "ulog",
+   "attributed_by": ""
+  }
+ ],
+ "bytes_read": 18116496,
+ "scan_s": 0.247
+}

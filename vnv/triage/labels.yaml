@@ -1,0 +1,17 @@
+# Ground truth for scoring the triage (python3 -m vnv.triage evaluate), written before the
+# evaluation was run. The label of a run is its injected fault (run.json "scenario");
+# expected_subsystem is the subsystem a correct triage should suspect.
+#
+#   fault_gain         PX4 velocity-loop gain MPC_XY_VEL_P_ACC 1.8 -> 6.0     -> controller
+#   fault_latency      node publishes every setpoint 0.3 s late             -> offboard link
+#   fault_thrust       MPC_THR_MAX 0.75 (hover needs ~0.73)                  -> controller
+#   fault_thrust_mild  MPC_THR_MAX 0.78                                      -> controller
+#   fault_dropout      setpoint stream stops 0.4 s every 4 s                 -> offboard link
+#   nominal            no fault: every ticket-worthy event counts as a false ticket
+scenarios:
+  nominal: null
+  fault_gain: controller
+  fault_latency: offboard link
+  fault_thrust: controller
+  fault_thrust_mild: controller
+  fault_dropout: offboard link

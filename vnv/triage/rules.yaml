@@ -1,0 +1,101 @@
+# Rules for the batch log triage (vnv/triage). Every number below says where it comes from.
+#
+# Calibration set (CALIB): the development runs only, never the evaluation runs:
+#   runs/dev/*                    seed 99: step_mpc / step_baseline_ff, fault_latency (x2),
+#                                 fault_dropout, MPC_THR_MAX 0.65 / 0.72 / 0.78,
+#                                 MPC_XY_VEL_P_ACC 6 / 10 (the analyzer's development runs)
+#   runs/triage_dev/*             seed 99: MC_ROLL/PITCHRATE_P 0.45 and 0.9 (choosing the
+#                                 regression for the release comparison)
+# Evaluation set (never used to set a number here): runs/analyzer_eval (5 faults x 2
+# controllers x seeds 1-2) and runs/vnv/nominal (2 controllers x seeds 1-3).
+# Calibration statistics: results/triage/calibration.md (python3 -m vnv.triage calibrate).
+# Values reused from requirements/flight_control.yaml or the frozen analyzer limits.yaml
+# are marked; none of those was changed.
+
+modes:
+  land_request_tolerance_s: 0.1   # a nav_state change after the node's land request is expected
+
+setpoints:
+  gap_s: 0.060                    # analyzer limits.yaml dropouts: 3 x the 20 ms period (frozen)
+  dropout_high_s: 0.5             # half of PX4's offboard-loss timeout COM_OF_LOSS_T = 1.0 s
+  clock_step_s: 0.060             # same 3-period tolerance between the two clocks
+
+command_delay:
+  search_s: [-0.2, 1.0]           # shifts tried
+  step_s: 0.01
+  settle_s: 1.0                   # skip the first second of tracking
+  min_samples: 50                 # ULog trajectory_setpoint is logged at ~5 Hz
+  max_delay_s: 0.10               # CALIB: runs without a delay fault 0.00-0.01 s,
+                                  # latency dev runs 0.24 / 0.28 s; 5 control ticks
+
+saturation:                       # same signal definitions as the analyzer (frozen)
+  thrust_tol: 0.01                # limits.yaml saturation.thrust_tol
+  motor_limit: 0.99               # limits.yaml saturation.motor_limit
+  high_duty: 0.05                 # limits.yaml saturation.max_duty: above it -> high
+  min_interval_s: 0.1             # 5 thrust-setpoint samples at 50 Hz: ignores single touches
+  merge_gap_s: 0.1
+  max_events: 200
+
+tracking:
+  phase: MISSION                  # step / hover runs have no MISSION and are not checked
+  max_error_m: 0.50               # FC-TRK-002 limit
+  high_min_duration_s: 0.2        # 10 status samples
+
+rates:                            # |(p, q)| from vehicle_angular_velocity, in flight
+  spike_rad_s: 2.86               # CALIB: 1.5 x the largest peak (1.905 rad/s, step_baseline_ff)
+                                  # in CALIB runs whose fault does not change a loop gain
+  rms_window_s: 2.0
+  sustained_rms_rad_s: 0.78       # CALIB: 1.5 x the largest 2 s RMS (0.523 rad/s, step_mpc)
+                                  # in those same runs
+
+estimator:
+  window_s: 1.0                   # PR-004 measured the mismatch over 1 s
+  max_mismatch_m: 0.27            # CALIB: 2 x the median (0.133 m) of the per-run worst 1 s
+                                  # mismatch over all 12 CALIB runs
+  stall_gap_factor: 4.0           # a ULog gap > 4 x the median sample period in the window
+                                  # -> attributed to host timing (SITL stall), not the EKF
+
+host:
+  loop_overrun_ms: 60             # node tick > 3 x the 20 ms period
+  log_gap_factor: 4.0             # vehicle_local_position gap > 4 x median period (low)
+  cpu_load: 0.80                  # CALIB: 2 x the largest PX4 cpuload in CALIB runs (0.40)
+
+cluster:
+  min_severity: medium            # medium and high events become tickets
+  distance: 1.5                   # average-linkage cut on globally standardized features;
+                                  # set before any clustering was run, not tuned
+
+# Problem reports a ticket links to when its signature matches (requirements/problem_reports.yaml)
+problem_reports:
+  PR-002:
+    types: [estimator_inconsistency, loop_overrun, recorder_stall, px4_log_gap, clock_step,
+            cpu_load]
+    subsystems: [host timing]
+    runs: [vnv/nominal/nominal_mpc_seed1]
+  PR-003:
+    types: [recorder_stall]
+  PR-004:
+    types: [estimator_inconsistency, estimator_reset]
+    runs: [docker_check/runs/step/step_mpc_seed1]
+
+# Requirements each event type bears on (ids from requirements/flight_control.yaml)
+requirements:
+  px4_mode_change: [FC-FS-001, FC-FS-004, FC-FS-005, FC-MODE-003]
+  px4_failsafe_flag: [FC-FS-001, FC-FS-004, FC-MODE-003]
+  node_failsafe: [FC-FS-002, FC-FS-003, FC-FS-004, FC-MODE-003]
+  estimator_reset: [FC-ALT-001, FC-ALT-002, FC-FS-002]
+  estimator_inconsistency: [FC-ALT-001, FC-ALT-002]
+  setpoint_dropout: [FC-TIM-001, FC-TIM-003, FC-FS-001]
+  command_delay: [FC-TRK-001, FC-TRK-003]
+  thrust_saturation: [FC-TRK-001, FC-ALT-002]
+  tracking_excursion: [FC-TRK-001, FC-TRK-002, FC-TRK-003]
+  rate_spike: [FC-TRK-002, FC-POS-003]
+  rate_oscillation: [FC-TRK-001, FC-POS-003]
+  recorder_stall: [FC-TIM-002, FC-TIM-003]
+  clock_step: [FC-TIM-002]
+  loop_overrun: [FC-TIM-002, FC-MPC-001]
+  px4_log_gap: [FC-TIM-002]
+  cpu_load: [FC-MPC-001]
+  analyzer_tracking: [FC-TRK-001, FC-TRK-002]
+  analyzer_lag: [FC-TRK-001]
+  analyzer_oscillation: [FC-TRK-001, FC-POS-003]

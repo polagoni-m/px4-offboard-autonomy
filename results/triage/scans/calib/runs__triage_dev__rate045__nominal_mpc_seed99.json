@@ -1,0 +1,85 @@
+{
+ "run": "nominal_mpc_seed99",
+ "path": "runs/triage_dev/rate045/nominal_mpc_seed99",
+ "ulog": "runs/triage_dev/rate045/nominal_mpc_seed99/px4.ulg",
+ "scenario": "nominal",
+ "controller": "mpc",
+ "seed": 99,
+ "px4_params_extra": "MC_ROLLRATE_P=0.45 MC_PITCHRATE_P=0.45",
+ "ended": "COMPLETE",
+ "started": "2026-12-14T08:06:00",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario nominal --controllers mpc --seeds 99 --px4-params \"MC_ROLLRATE_P=0.45 MC_PITCHRATE_P=0.45\"",
+ "takeoff_px4_s": 13.368,
+ "stats": {
+  "airborne_s": 41.832,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.1329,
+  "saturation_duty": 0.0,
+  "mpc_thr_max": 1.0,
+  "saturation_intervals": 0,
+  "rate_xy_max_rad_s": 0.1652,
+  "rate_xy_p99_rad_s": 0.0887,
+  "rate_xy_rms_max_rad_s": 0.0711,
+  "lpos_max_gap_s": 0.012,
+  "cpuload_max": 0.4,
+  "command_delay": {
+   "delay_s": 0.01,
+   "rms_best": 0.0012,
+   "rms_zero": 0.0078,
+   "samples": 181
+  },
+  "setpoint_gaps": {
+   "dropout": 0,
+   "recorder_stall": 0,
+   "clock_step": 0
+  },
+  "tracking_max_error_m": 0.2346,
+  "loop_period_max_ms": 20.7825
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "OK",
+   "value": 0.0528,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.0814,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "OK",
+   "value": 0.0044,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 18.844,
+   "t_rel_s": 5.476,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  }
+ ],
+ "bytes_read": 17874322,
+ "scan_s": 0.244
+}

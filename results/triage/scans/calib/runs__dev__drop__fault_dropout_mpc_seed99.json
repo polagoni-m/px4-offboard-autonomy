@@ -1,0 +1,242 @@
+{
+ "run": "fault_dropout_mpc_seed99",
+ "path": "runs/dev/drop/fault_dropout_mpc_seed99",
+ "ulog": "runs/dev/drop/fault_dropout_mpc_seed99/px4.ulg",
+ "scenario": "fault_dropout",
+ "controller": "mpc",
+ "seed": 99,
+ "px4_params_extra": "",
+ "ended": "COMPLETE",
+ "started": "2026-12-13T22:25:48",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_dropout --controllers mpc --seeds 99",
+ "takeoff_px4_s": 13.772,
+ "stats": {
+  "airborne_s": 41.772,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.3363,
+  "saturation_duty": 0.0,
+  "mpc_thr_max": 1.0,
+  "saturation_intervals": 0,
+  "rate_xy_max_rad_s": 0.5151,
+  "rate_xy_p99_rad_s": 0.3252,
+  "rate_xy_rms_max_rad_s": 0.1579,
+  "lpos_max_gap_s": 0.02,
+  "cpuload_max": 0.4,
+  "command_delay": {
+   "delay_s": 0.01,
+   "rms_best": 0.0036,
+   "rms_zero": 0.0108,
+   "samples": 180
+  },
+  "setpoint_gaps": {
+   "dropout": 7,
+   "recorder_stall": 0,
+   "clock_step": 2
+  },
+  "tracking_max_error_m": 0.444,
+  "loop_period_max_ms": 24.9034
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "OK",
+   "value": 0.0916,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.0876,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "OK",
+   "value": 0.0073,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "FLAG",
+   "value": 7.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 16.4801,
+   "t_rel_s": 2.7081,
+   "duration_s": 0.0,
+   "value": 0.7791,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 779 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "estimator_inconsistency",
+   "subsystem": "estimator",
+   "severity": "medium",
+   "t_first_bad_s": 17.04,
+   "t_rel_s": 3.268,
+   "duration_s": 3.16,
+   "value": 0.3363,
+   "threshold": 0.27,
+   "unit": "m",
+   "detail": "integral of vz over 1 s differs from the height change by 0.34 m; largest ULog sample gap in the window 8 ms",
+   "source": "ulog",
+   "attributed_by": ""
+  },
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 19.804,
+   "t_rel_s": 6.032,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 23.9601,
+   "t_rel_s": 10.1881,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 25.812,
+   "t_rel_s": 12.04,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 27.9601,
+   "t_rel_s": 14.1881,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 31.9601,
+   "t_rel_s": 18.1881,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 35.9601,
+   "t_rel_s": 22.1881,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 39.9601,
+   "t_rel_s": 26.1881,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 43.9602,
+   "t_rel_s": 30.1882,
+   "duration_s": 0.4199,
+   "value": 0.4199,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 47.9601,
+   "t_rel_s": 34.1881,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 48.6802,
+   "t_rel_s": 34.9082,
+   "duration_s": 0.0,
+   "value": 0.8444,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 844 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 59.208,
+   "t_rel_s": 45.436,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  }
+ ],
+ "bytes_read": 17653464,
+ "scan_s": 0.275
+}
