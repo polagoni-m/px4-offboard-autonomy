@@ -1,0 +1,15 @@
+Structural coverage of the px4_offboard_control C++ unit tests (gtest)
+Generated 2026-12-13T23:48:55-05:00 at commit 4363c18 with lcov: LCOV version 2.0-1
+Scope: src/px4_offboard_control/src and include (tests, ROS 2, Eigen, OSQP excluded).
+Build: Debug, -O0, --coverage (gcc 13.3.0).
+MC/DC (modified condition/decision coverage) is NOT measured.
+
+== All branches, including compiler-generated exception branches
+  lines......: 68.9% (801 of 1162 lines)
+  functions..: 73.9% (68 of 92 functions)
+  branches...: 40.3% (1165 of 2892 branches)
+
+== Exception branches excluded (decision branches in the source)
+  lines......: 68.9% (801 of 1162 lines)
+  functions..: 73.9% (68 of 92 functions)
+  branches...: 64.6% (1164 of 1801 branches)

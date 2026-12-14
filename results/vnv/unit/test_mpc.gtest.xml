@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="6" failures="0" disabled="0" errors="0" time="0.117" timestamp="2026-12-13T23:48:46.520" name="AllTests">
+  <testsuite name="Mpc" tests="6" failures="0" disabled="0" skipped="0" errors="0" time="0.117" timestamp="2026-12-13T23:48:46.520">
+    <testcase name="ExactDiscretisationMatchesFineIntegration" file="/home/mayank/ws/px4-vnv/src/px4_offboard_control/test/test_mpc.cpp" line="51" status="run" result="completed" time="0." timestamp="2026-12-13T23:48:46.520" classname="px4_offboard_control.Mpc" />
+    <testcase name="ConvergesToSetpointOnMatchingModel" file="/home/mayank/ws/px4-vnv/src/px4_offboard_control/test/test_mpc.cpp" line="63" status="run" result="completed" time="0.036" timestamp="2026-12-13T23:48:46.520" classname="px4_offboard_control.Mpc" />
+    <testcase name="SatisfiesInputAndAccelerationConstraints" file="/home/mayank/ws/px4-vnv/src/px4_offboard_control/test/test_mpc.cpp" line="82" status="run" result="completed" time="0.029" timestamp="2026-12-13T23:48:46.557" classname="px4_offboard_control.Mpc" />
+    <testcase name="TracksRampWithFeedForwardWithoutSteadyStateLag" file="/home/mayank/ws/px4-vnv/src/px4_offboard_control/test/test_mpc.cpp" line="118" status="run" result="completed" time="0.05" timestamp="2026-12-13T23:48:46.586" classname="px4_offboard_control.Mpc" />
+    <testcase name="InfeasibleInitialVelocityFallsBackSafely" file="/home/mayank/ws/px4-vnv/src/px4_offboard_control/test/test_mpc.cpp" line="144" status="run" result="completed" time="0." timestamp="2026-12-13T23:48:46.637" classname="px4_offboard_control.Mpc" />
+    <testcase name="RejectsShortReference" file="/home/mayank/ws/px4-vnv/src/px4_offboard_control/test/test_mpc.cpp" line="159" status="run" result="completed" time="0." timestamp="2026-12-13T23:48:46.637" classname="px4_offboard_control.Mpc" />
+  </testsuite>
+</testsuites>

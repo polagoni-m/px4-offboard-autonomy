@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites tests="4" failures="0" disabled="0" errors="0" time="0." timestamp="2026-12-13T23:48:46.836" name="AllTests">
+  <testsuite name="Frames" tests="4" failures="0" disabled="0" skipped="0" errors="0" time="0." timestamp="2026-12-13T23:48:46.836">
+    <testcase name="EnuToNedAxes" file="/home/mayank/ws/px4-vnv/src/px4_offboard_control/test/test_frames.cpp" line="13" status="run" result="completed" time="0." timestamp="2026-12-13T23:48:46.836" classname="px4_offboard_control.Frames" />
+    <testcase name="RoundTrip" file="/home/mayank/ws/px4-vnv/src/px4_offboard_control/test/test_frames.cpp" line="22" status="run" result="completed" time="0." timestamp="2026-12-13T23:48:46.836" classname="px4_offboard_control.Frames" />
+    <testcase name="YawConversion" file="/home/mayank/ws/px4-vnv/src/px4_offboard_control/test/test_frames.cpp" line="29" status="run" result="completed" time="0." timestamp="2026-12-13T23:48:46.836" classname="px4_offboard_control.Frames" />
+    <testcase name="WrapAngle" file="/home/mayank/ws/px4-vnv/src/px4_offboard_control/test/test_frames.cpp" line="42" status="run" result="completed" time="0." timestamp="2026-12-13T23:48:46.836" classname="px4_offboard_control.Frames" />
+  </testsuite>
+</testsuites>

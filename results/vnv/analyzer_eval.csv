@@ -1,0 +1,6 @@
+check,TP,FP,FN,TN,recall,precision,false_positive_rate,unscored_flagged,unscored_ok,not_evaluated
+tracking,0,0,0,6,,,0.0,5,15,0
+lag,2,0,2,6,0.5,1.0,0.0,0,16,0
+oscillation,2,0,2,6,0.5,1.0,0.0,2,14,0
+saturation,4,0,4,10,0.5,1.0,0.0,0,8,0
+dropouts,4,3,0,19,1.0,0.5714285714285714,0.13636363636363635,0,0,0

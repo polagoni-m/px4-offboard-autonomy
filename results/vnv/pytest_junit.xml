@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="47" time="3.581" timestamp="2026-12-13T23:48:56.593249" hostname="MayanK"><testcase classname="vnv.tests.test_sitl_scenarios" name="test_altitude_hold_steady_state" time="0.071" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_altitude_step_rise_time" time="0.055" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_altitude_step_overshoot" time="0.056" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_position_hold_steady_state" time="0.058" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_position_step_rise_time" time="0.060" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_position_step_overshoot" time="0.060" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_mission_rmse" time="0.126" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_mission_max_error" time="0.108" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_mpc_mission_rmse" time="0.055"><failure message="AssertionError: FC-TRK-003 not met in 1 run(s):&#10;  nominal_mpc_seed1: mission_rmse_m = 0.1472118793125531 (limit &lt;= 0.1 m) &#10;assert not ['nominal_mpc_seed1: mission_rmse_m = 0.1472118793125531 (limit &lt;= 0.1 m) ']">evidence = &lt;function evidence.&lt;locals&gt;.add at 0x7914b55d0fe0&gt;
+
+    @pytest.mark.req('FC-TRK-003')
+    def test_mpc_mission_rmse(evidence):
+&gt;       verify('FC-TRK-003', sm.mission_metrics, evidence)
+
+vnv/tests/test_sitl_scenarios.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+req_id = 'FC-TRK-003', metric_fn = &lt;function mission_metrics at 0x7914b54ee0c0&gt;
+evidence = &lt;function evidence.&lt;locals&gt;.add at 0x7914b55d0fe0&gt;
+source_file = 'status.csv'
+
+    def verify(req_id, metric_fn, evidence, source_file='status.csv'):
+        """Evaluate the requirement's metric on every applicable run and assert the limit.
+    
+        `metric_fn(run_dir)` returns a dict containing the requirement's metric.
+        Every run is recorded as evidence; the assertion lists the runs that fail.
+        """
+        r = REQS[req_id]
+        limit = r['limit']
+        failures = []
+        for d in runs_for(req_id):
+            m = metric_fn(d)
+            value = m.get(r['metric'], math.nan)
+            ok = vreq.check(value, limit)
+            rel = os.path.relpath(os.path.join(d, source_file), REPO)
+            evidence(req_id, r['metric'], value, vreq.describe(limit), ok, rel,
+                     m.get('error', ''))
+            if not ok:
+                failures.append(f'{os.path.basename(d)}: {r["metric"]} = {value!r} '
+                                f'(limit {vreq.describe(limit)}) {m.get("error", "")}')
+&gt;       assert not failures, f'{req_id} not met in {len(failures)} run(s):\n' + '\n'.join(failures)
+E       AssertionError: FC-TRK-003 not met in 1 run(s):
+E         nominal_mpc_seed1: mission_rmse_m = 0.1472118793125531 (limit &lt;= 0.1 m) 
+E       assert not ['nominal_mpc_seed1: mission_rmse_m = 0.1472118793125531 (limit &lt;= 0.1 m) ']
+
+vnv/tests/conftest.py:60: AssertionError</failure></testcase><testcase classname="vnv.tests.test_sitl_scenarios" name="test_takeoff_rmse" time="0.104"><failure message="AssertionError: FC-TRK-004 not met in 6 run(s):&#10;  nominal_mpc_seed1: takeoff_rmse_m = 1.116203118151887 (limit &lt;= 0.5 m) &#10;  nominal_mpc_seed2: takeoff_rmse_m = 1.1351352107526231 (limit &lt;= 0.5 m) &#10;  nominal_mpc_seed3: takeoff_rmse_m = 1.1100006763925956 (limit &lt;= 0.5 m) &#10;  nominal_baseline_ff_seed1: takeoff_rmse_m = 0.688655307004004 (limit &lt;= 0.5 m) &#10;  nominal_baseline_ff_seed2: takeoff_rmse_m = 0.6680769680513025 (limit &lt;= 0.5 m) &#10;  nominal_baseline_ff_seed3: takeoff_rmse_m = 0.7419697904244971 (limit &lt;= 0.5 m) &#10;assert not ['nominal_mpc_seed1: takeoff_rmse_m = 1.116203118151887 (limit &lt;= 0.5 m) ', 'nominal_mpc_seed2: takeoff_rmse_m = 1.135...680769680513025 (limit &lt;= 0.5 m) ', 'nominal_baseline_ff_seed3: takeoff_rmse_m = 0.7419697904244971 (limit &lt;= 0.5 m) ']">evidence = &lt;function evidence.&lt;locals&gt;.add at 0x7914b55d16c0&gt;
+
+    @pytest.mark.req('FC-TRK-004')
+    def test_takeoff_rmse(evidence):
+&gt;       verify('FC-TRK-004', sm.mission_metrics, evidence)
+
+vnv/tests/test_sitl_scenarios.py:66: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+req_id = 'FC-TRK-004', metric_fn = &lt;function mission_metrics at 0x7914b54ee0c0&gt;
+evidence = &lt;function evidence.&lt;locals&gt;.add at 0x7914b55d16c0&gt;
+source_file = 'status.csv'
+
+    def verify(req_id, metric_fn, evidence, source_file='status.csv'):
+        """Evaluate the requirement's metric on every applicable run and assert the limit.
+    
+        `metric_fn(run_dir)` returns a dict containing the requirement's metric.
+        Every run is recorded as evidence; the assertion lists the runs that fail.
+        """
+        r = REQS[req_id]
+        limit = r['limit']
+        failures = []
+        for d in runs_for(req_id):
+            m = metric_fn(d)
+            value = m.get(r['metric'], math.nan)
+            ok = vreq.check(value, limit)
+            rel = os.path.relpath(os.path.join(d, source_file), REPO)
+            evidence(req_id, r['metric'], value, vreq.describe(limit), ok, rel,
+                     m.get('error', ''))
+            if not ok:
+                failures.append(f'{os.path.basename(d)}: {r["metric"]} = {value!r} '
+                                f'(limit {vreq.describe(limit)}) {m.get("error", "")}')
+&gt;       assert not failures, f'{req_id} not met in {len(failures)} run(s):\n' + '\n'.join(failures)
+E       AssertionError: FC-TRK-004 not met in 6 run(s):
+E         nominal_mpc_seed1: takeoff_rmse_m = 1.116203118151887 (limit &lt;= 0.5 m) 
+E         nominal_mpc_seed2: takeoff_rmse_m = 1.1351352107526231 (limit &lt;= 0.5 m) 
+E         nominal_mpc_seed3: takeoff_rmse_m = 1.1100006763925956 (limit &lt;= 0.5 m) 
+E         nominal_baseline_ff_seed1: takeoff_rmse_m = 0.688655307004004 (limit &lt;= 0.5 m) 
+E         nominal_baseline_ff_seed2: takeoff_rmse_m = 0.6680769680513025 (limit &lt;= 0.5 m) 
+E         nominal_baseline_ff_seed3: takeoff_rmse_m = 0.7419697904244971 (limit &lt;= 0.5 m) 
+E       assert not ['nominal_mpc_seed1: takeoff_rmse_m = 1.116203118151887 (limit &lt;= 0.5 m) ', 'nominal_mpc_seed2: takeoff_rmse_m = 1.135...680769680513025 (limit &lt;= 0.5 m) ', 'nominal_baseline_ff_seed3: takeoff_rmse_m = 0.7419697904244971 (limit &lt;= 0.5 m) ']
+
+vnv/tests/conftest.py:60: AssertionError</failure></testcase><testcase classname="vnv.tests.test_sitl_scenarios" name="test_setpoint_rate" time="0.165" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_setpoint_jitter" time="0.163" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_setpoint_max_gap" time="0.167" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_mpc_solve_time" time="0.075" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_mpc_solved_fraction" time="0.077" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_link_loss_px4_lands" time="0.012" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_position_loss_node_reaction" time="0.011" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_geofence_excursion" time="0.013" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_failsafe_landed_and_disarmed" time="0.033" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_no_setpoints_after_px4_takes_over" time="0.022" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_offboard_requested_after_priming" time="0.151" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_armed_only_in_offboard" time="0.147" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_nominal_state_sequence" time="0.152" /><testcase classname="vnv.tests.test_sitl_scenarios" name="test_no_offboard_before_preflight_checks" time="0.153" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_requirement_file_is_complete" time="0.021" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_limit_check[0.1-limit0-True]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_limit_check[0.11-limit1-False]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_limit_check[1.0-limit2-True]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_limit_check[0-limit3-True]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_limit_check[50.2-limit4-True]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_limit_check[48.9-limit5-False]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_limit_check[nan-limit6-False]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_limit_check[None-limit7-False]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_limit_check_rejects_unknown_op" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_step_response_first_order" time="0.001" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_step_response_overshoot_and_negative_step" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_step_response_never_reaching_90_percent" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_find_steps" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_nominal_sequence[order0-COMPLETE-True]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_nominal_sequence[order1-COMPLETE-True]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_nominal_sequence[order2-ABORTED-False]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_nominal_sequence[order3-COMPLETE-False]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_nominal_sequence[order4-COMPLETE-False]" time="0.000" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_mode_and_failsafe_metrics_on_synthetic_run" time="0.013" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_position_loss_trigger_ignores_isolated_repeated_samples" time="0.007" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_matrix_verdicts" time="0.004" /><testcase classname="vnv.tests.test_vnv_tooling" name="test_gtest_xml_parsing" time="0.001" /></testsuite></testsuites>
