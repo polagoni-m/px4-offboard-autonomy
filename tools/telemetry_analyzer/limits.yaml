@@ -1,0 +1,36 @@
+# Limits for tools/telemetry_analyzer.
+#
+# How they were set (before the evaluation runs in results/vnv/analyzer_eval.csv):
+#   tracking     the requirement values FC-TRK-001/002 (requirements/flight_control.yaml)
+#   lag          1.5 x the largest value in the calibration set, rounded up
+#   oscillation  about 2 x the largest high-passed error RMS of mpc / baseline_ff runs
+#                in the calibration set; peak share chosen so broadband noise does not count
+#   saturation   design choice: more than 5 % of the airborne time without thrust margin
+#   dropouts     a gap of 3 setpoint periods (60 ms); nominal runs never exceed ~23 ms
+# Calibration set: the 15 nominal runs behind the ab601c8 results (not part of the
+# evaluation) plus one development run per fault (seed 99), see results/vnv/analyzer_eval.md.
+sample_rate_hz: 50.0          # status.csv is resampled onto this uniform grid
+setpoint_rate_hz: 50.0
+phases: [MISSION]             # analysed phase; the first one present is used
+fallback_phases: [TAKEOFF]    # if the run has no MISSION (e.g. hover / step tests)
+checks:
+  tracking:
+    rmse_m: 0.25
+    max_error_m: 0.50
+  lag:
+    signal: velocity          # reference velocity vs measured velocity
+    search_s: 2.0
+    max_lag_s: 0.30
+  oscillation:
+    band_hz: [0.5, 10.0]
+    hp_window_s: 1.0          # high-pass: error minus its 1 s centred moving average
+    peak_bw_hz: 0.25
+    max_hp_rms_m: 0.02        # flag if high-passed error RMS above this ...
+    min_peak_fraction: 0.5    # ... and one spectral peak holds more than this share of the band
+  saturation:
+    max_duty: 0.05
+    motor_limit: 0.99
+    thrust_tol: 0.01
+  dropouts:
+    gap_factor: 3.0
+    max_count: 0
