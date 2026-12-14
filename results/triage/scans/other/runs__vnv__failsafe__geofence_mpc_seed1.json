@@ -1,0 +1,124 @@
+{
+ "run": "geofence_mpc_seed1",
+ "path": "runs/vnv/failsafe/geofence_mpc_seed1",
+ "ulog": "runs/vnv/failsafe/geofence_mpc_seed1/px4.ulg",
+ "scenario": "geofence",
+ "controller": "mpc",
+ "seed": 1,
+ "px4_params_extra": "",
+ "ended": "ABORTED",
+ "started": "2026-12-13T22:52:07",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario geofence --controllers mpc --seeds 1",
+ "takeoff_px4_s": 13.752,
+ "stats": {
+  "airborne_s": 17.032,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.1168,
+  "saturation_duty": 0.0,
+  "mpc_thr_max": 1.0,
+  "saturation_intervals": 0,
+  "rate_xy_max_rad_s": 1.323,
+  "rate_xy_p99_rad_s": 0.4977,
+  "rate_xy_rms_max_rad_s": 0.3448,
+  "lpos_max_gap_s": 0.008,
+  "cpuload_max": 0.38,
+  "command_delay": {
+   "delay_s": 0.01,
+   "rms_best": 0.0025,
+   "rms_zero": 0.0084,
+   "samples": 57
+  },
+  "setpoint_gaps": {
+   "dropout": 0,
+   "recorder_stall": 0,
+   "clock_step": 1
+  },
+  "tracking_max_error_m": 0.2215,
+  "loop_period_max_ms": 21.3983
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "OK",
+   "value": 0.083,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.0564,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "OK",
+   "value": 0.0065,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 14.1042,
+   "t_rel_s": 0.3522,
+   "duration_s": 0.0,
+   "value": 1.261,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 1261 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 19.188,
+   "t_rel_s": 5.436,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 24.736,
+   "t_rel_s": 10.984,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  },
+  {
+   "type": "node_failsafe",
+   "subsystem": "controller",
+   "severity": "high",
+   "t_first_bad_s": 26.3357,
+   "t_rel_s": 12.5837,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "event",
+   "detail": "node event: MISSION -> FAILSAFE_LAND: geofence breach",
+   "source": "ros"
+  }
+ ],
+ "bytes_read": 9419056,
+ "scan_s": 0.152
+}

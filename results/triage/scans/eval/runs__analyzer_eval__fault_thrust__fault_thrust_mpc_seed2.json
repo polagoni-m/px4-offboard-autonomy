@@ -1,0 +1,150 @@
+{
+ "run": "fault_thrust_mpc_seed2",
+ "path": "runs/analyzer_eval/fault_thrust/fault_thrust_mpc_seed2",
+ "ulog": "runs/analyzer_eval/fault_thrust/fault_thrust_mpc_seed2/px4.ulg",
+ "scenario": "fault_thrust",
+ "controller": "mpc",
+ "seed": 2,
+ "px4_params_extra": "",
+ "ended": "COMPLETE",
+ "started": "2026-12-13T23:07:11",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_thrust --controllers mpc --seeds 2",
+ "takeoff_px4_s": 13.876,
+ "stats": {
+  "airborne_s": 42.12,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.0901,
+  "saturation_duty": 0.0698,
+  "mpc_thr_max": 0.75,
+  "saturation_intervals": 2,
+  "rate_xy_max_rad_s": 0.112,
+  "rate_xy_p99_rad_s": 0.0848,
+  "rate_xy_rms_max_rad_s": 0.0694,
+  "lpos_max_gap_s": 0.012,
+  "cpuload_max": 0.38,
+  "command_delay": {
+   "delay_s": 0.01,
+   "rms_best": 0.0042,
+   "rms_zero": 0.0094,
+   "samples": 183
+  },
+  "setpoint_gaps": {
+   "dropout": 0,
+   "recorder_stall": 0,
+   "clock_step": 1
+  },
+  "tracking_max_error_m": 0.4944,
+  "loop_period_max_ms": 22.9095
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "OK",
+   "value": 0.0854,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.0771,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "OK",
+   "value": 0.0055,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "FLAG",
+   "value": 0.0698,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "thrust_saturation",
+   "subsystem": "controller",
+   "severity": "high",
+   "t_first_bad_s": 17.66,
+   "t_rel_s": 3.784,
+   "duration_s": 2.68,
+   "value": 0.0698,
+   "threshold": 0.05,
+   "unit": "duty",
+   "detail": "thrust at MPC_THR_MAX=0.75 (or a motor >= 0.99) for 2.68 s; run duty 7.0 % of airborne time",
+   "source": "ulog"
+  },
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 20.248,
+   "t_rel_s": 6.372,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 23.912,
+   "t_rel_s": 10.036,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 45.1562,
+   "t_rel_s": 31.2802,
+   "duration_s": 0.0,
+   "value": 1.4085,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 1408 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "thrust_saturation",
+   "subsystem": "controller",
+   "severity": "high",
+   "t_first_bad_s": 52.5,
+   "t_rel_s": 38.624,
+   "duration_s": 0.22,
+   "value": 0.0698,
+   "threshold": 0.05,
+   "unit": "duty",
+   "detail": "thrust at MPC_THR_MAX=0.75 (or a motor >= 0.99) for 0.22 s; run duty 7.0 % of airborne time",
+   "source": "ulog"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 55.86,
+   "t_rel_s": 41.984,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  }
+ ],
+ "bytes_read": 17842926,
+ "scan_s": 0.254
+}

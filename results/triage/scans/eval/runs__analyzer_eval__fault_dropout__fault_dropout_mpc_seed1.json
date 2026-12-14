@@ -1,0 +1,202 @@
+{
+ "run": "fault_dropout_mpc_seed1",
+ "path": "runs/analyzer_eval/fault_dropout/fault_dropout_mpc_seed1",
+ "ulog": "runs/analyzer_eval/fault_dropout/fault_dropout_mpc_seed1/px4.ulg",
+ "scenario": "fault_dropout",
+ "controller": "mpc",
+ "seed": 1,
+ "px4_params_extra": "",
+ "ended": "COMPLETE",
+ "started": "2026-12-13T23:14:34",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_dropout --controllers mpc --seeds 1",
+ "takeoff_px4_s": 13.388,
+ "stats": {
+  "airborne_s": 41.872,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.1144,
+  "saturation_duty": 0.0,
+  "mpc_thr_max": 1.0,
+  "saturation_intervals": 0,
+  "rate_xy_max_rad_s": 0.657,
+  "rate_xy_p99_rad_s": 0.3737,
+  "rate_xy_rms_max_rad_s": 0.1768,
+  "lpos_max_gap_s": 0.016,
+  "cpuload_max": 0.52,
+  "command_delay": {
+   "delay_s": -0.02,
+   "rms_best": 0.0166,
+   "rms_zero": 0.0196,
+   "samples": 181
+  },
+  "setpoint_gaps": {
+   "dropout": 7,
+   "recorder_stall": 0,
+   "clock_step": 1
+  },
+  "tracking_max_error_m": 0.2366,
+  "loop_period_max_ms": 22.4289
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "OK",
+   "value": 0.061,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.075,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "OK",
+   "value": 0.0064,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "FLAG",
+   "value": 7.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 18.896,
+   "t_rel_s": 5.508,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 23.8921,
+   "t_rel_s": 10.5041,
+   "duration_s": 0.4,
+   "value": 0.4,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 400 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 27.8681,
+   "t_rel_s": 14.4801,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 31.8682,
+   "t_rel_s": 18.4802,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 35.8682,
+   "t_rel_s": 22.4802,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 39.6682,
+   "t_rel_s": 26.2802,
+   "duration_s": 0.0,
+   "value": 1.2888,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 1289 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 39.8682,
+   "t_rel_s": 26.4802,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 43.8681,
+   "t_rel_s": 30.4801,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 47.8682,
+   "t_rel_s": 34.4802,
+   "duration_s": 0.42,
+   "value": 0.42,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 420 ms (node stamp and receive time agree)",
+   "source": "ros"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 50.676,
+   "t_rel_s": 37.288,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  }
+ ],
+ "bytes_read": 17718597,
+ "scan_s": 0.263
+}

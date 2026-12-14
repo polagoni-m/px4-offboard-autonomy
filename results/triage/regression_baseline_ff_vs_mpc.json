@@ -1,0 +1,1846 @@
+{
+ "regression": {
+  "release_a": "baseline_ff",
+  "release_b": "mpc",
+  "runs_a": 13,
+  "runs_b": 13,
+  "summary": {
+   "new": 8,
+   "fixed": 9,
+   "persisting": 6
+  },
+  "clusters": [
+   {
+    "ticket": "REG-001",
+    "title": "Commands reach PX4 late (command-path delay) [offboard link]",
+    "subsystem": "offboard link",
+    "severity": "high",
+    "status": "persisting",
+    "runs_a": 2,
+    "runs_b": 2,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-002",
+    "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+    "subsystem": "controller",
+    "severity": "high",
+    "status": "persisting",
+    "runs_a": 2,
+    "runs_b": 2,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-003",
+    "title": "Roll/pitch rate spike [controller]",
+    "subsystem": "controller",
+    "severity": "high",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 2,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-004",
+    "title": "Mission tracking error above 0.5 m [offboard link]",
+    "subsystem": "offboard link",
+    "severity": "high",
+    "status": "fixed",
+    "runs_a": 2,
+    "runs_b": 0,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-005",
+    "title": "Mission tracking error above 0.5 m [offboard link]",
+    "subsystem": "offboard link",
+    "severity": "high",
+    "status": "fixed",
+    "runs_a": 1,
+    "runs_b": 0,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-006",
+    "title": "Offboard setpoint stream stops [offboard link]",
+    "subsystem": "offboard link",
+    "severity": "medium",
+    "status": "persisting",
+    "runs_a": 2,
+    "runs_b": 2,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-007",
+    "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+    "subsystem": "controller",
+    "severity": "medium",
+    "status": "persisting",
+    "runs_a": 2,
+    "runs_b": 2,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-008",
+    "title": "Analyzer: mission tracking RMSE / max above limit [offboard link]",
+    "subsystem": "offboard link",
+    "severity": "medium",
+    "status": "fixed",
+    "runs_a": 3,
+    "runs_b": 0,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-009",
+    "title": "Height and vertical velocity estimate disagree [host timing]",
+    "subsystem": "host timing",
+    "severity": "medium",
+    "status": "fixed",
+    "runs_a": 3,
+    "runs_b": 0,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-010",
+    "title": "Analyzer: velocity response lags the command [offboard link]",
+    "subsystem": "offboard link",
+    "severity": "medium",
+    "status": "fixed",
+    "runs_a": 2,
+    "runs_b": 0,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-011",
+    "title": "Analyzer: oscillating tracking error [controller]",
+    "subsystem": "controller",
+    "severity": "medium",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 2,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-012",
+    "title": "Analyzer: oscillating tracking error [offboard link]",
+    "subsystem": "offboard link",
+    "severity": "medium",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 2,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-013",
+    "title": "Analyzer: mission tracking RMSE / max above limit [controller]",
+    "subsystem": "controller",
+    "severity": "medium",
+    "status": "persisting",
+    "runs_a": 1,
+    "runs_b": 1,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-014",
+    "title": "PX4 failsafe flag raised in flight [PX4 failsafe]",
+    "subsystem": "PX4 failsafe",
+    "severity": "medium",
+    "status": "fixed",
+    "runs_a": 2,
+    "runs_b": 0,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-015",
+    "title": "Sustained roll/pitch rate oscillation [controller]",
+    "subsystem": "controller",
+    "severity": "medium",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 2,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-016",
+    "title": "Recorder stall: setpoints arrive late in a burst [host timing]",
+    "subsystem": "host timing",
+    "severity": "medium",
+    "status": "persisting",
+    "runs_a": 1,
+    "runs_b": 1,
+    "problem_reports": [
+     "PR-003"
+    ]
+   },
+   {
+    "ticket": "REG-017",
+    "title": "Height and vertical velocity estimate disagree [estimator]",
+    "subsystem": "estimator",
+    "severity": "medium",
+    "status": "fixed",
+    "runs_a": 1,
+    "runs_b": 0,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-018",
+    "title": "Height and vertical velocity estimate disagree [estimator]",
+    "subsystem": "estimator",
+    "severity": "medium",
+    "status": "fixed",
+    "runs_a": 1,
+    "runs_b": 0,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-019",
+    "title": "Height and vertical velocity estimate disagree [estimator]",
+    "subsystem": "estimator",
+    "severity": "medium",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 1,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-020",
+    "title": "Height and vertical velocity estimate disagree [host timing]",
+    "subsystem": "host timing",
+    "severity": "medium",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 1,
+    "problem_reports": [
+     "PR-002"
+    ]
+   },
+   {
+    "ticket": "REG-021",
+    "title": "Recorder stall: setpoints arrive late in a burst [host timing]",
+    "subsystem": "host timing",
+    "severity": "medium",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 1,
+    "problem_reports": [
+     "PR-003"
+    ]
+   },
+   {
+    "ticket": "REG-022",
+    "title": "Mission tracking error above 0.5 m [controller]",
+    "subsystem": "controller",
+    "severity": "medium",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 1,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-023",
+    "title": "Mission tracking error above 0.5 m [controller]",
+    "subsystem": "controller",
+    "severity": "medium",
+    "status": "fixed",
+    "runs_a": 1,
+    "runs_b": 0,
+    "problem_reports": []
+   }
+  ]
+ },
+ "tickets": [
+  {
+   "id": "REG-001",
+   "title": "Commands reach PX4 late (command-path delay) [offboard link]",
+   "type": "command_delay",
+   "subsystem": "offboard link",
+   "severity": "high",
+   "count_events": 4,
+   "count_runs": 4,
+   "value_range": [
+    0.3,
+    0.31
+   ],
+   "unit": "s",
+   "affected_runs": [
+    {
+     "run": "fault_latency_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_latency",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 13.672,
+     "t_rel_s": 0.0
+    },
+    {
+     "run": "fault_latency_baseline_ff_seed2",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed2",
+     "release": "baseline_ff",
+     "scenario": "fault_latency",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 13.656,
+     "t_rel_s": 0.0
+    },
+    {
+     "run": "fault_latency_mpc_seed1",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_mpc_seed1",
+     "release": "mpc",
+     "scenario": "fault_latency",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 14.096,
+     "t_rel_s": 0.0
+    },
+    {
+     "run": "fault_latency_mpc_seed2",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_mpc_seed2",
+     "release": "mpc",
+     "scenario": "fault_latency",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 13.704,
+     "t_rel_s": 0.0
+    }
+   ],
+   "first_bad": {
+    "run": "fault_latency_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+    "t_first_bad_s": 13.672,
+    "t_rel_s": 0.0,
+    "detail": "PX4 receives the velocity command 310 ms after the node computed it (RMS mismatch 0.003 at that shift vs 0.171 m/s unshifted, 181 ULog samples)"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_latency",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_latency --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-003",
+     "matrix_verdict": "FAIL"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-002",
+   "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+   "type": "thrust_saturation",
+   "subsystem": "controller",
+   "severity": "high",
+   "count_events": 8,
+   "count_runs": 4,
+   "value_range": [
+    0.0506,
+    0.0702
+   ],
+   "unit": "duty",
+   "affected_runs": [
+    {
+     "run": "fault_thrust_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_thrust/fault_thrust_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_thrust",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 2,
+     "first_bad_s": 16.744,
+     "t_rel_s": 3.008
+    },
+    {
+     "run": "fault_thrust_baseline_ff_seed2",
+     "path": "runs/analyzer_eval/fault_thrust/fault_thrust_baseline_ff_seed2",
+     "release": "baseline_ff",
+     "scenario": "fault_thrust",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 2,
+     "first_bad_s": 16.8,
+     "t_rel_s": 3.028
+    },
+    {
+     "run": "fault_thrust_mpc_seed1",
+     "path": "runs/analyzer_eval/fault_thrust/fault_thrust_mpc_seed1",
+     "release": "mpc",
+     "scenario": "fault_thrust",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 2,
+     "first_bad_s": 17.568,
+     "t_rel_s": 3.724
+    },
+    {
+     "run": "fault_thrust_mpc_seed2",
+     "path": "runs/analyzer_eval/fault_thrust/fault_thrust_mpc_seed2",
+     "release": "mpc",
+     "scenario": "fault_thrust",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 2,
+     "first_bad_s": 17.66,
+     "t_rel_s": 3.784
+    }
+   ],
+   "first_bad": {
+    "run": "fault_thrust_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_thrust/fault_thrust_baseline_ff_seed1",
+    "t_first_bad_s": 16.744,
+    "t_rel_s": 3.008,
+    "detail": "thrust at MPC_THR_MAX=0.75 (or a motor >= 0.99) for 1.94 s; run duty 5.1 % of airborne time"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_thrust/fault_thrust_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_thrust/fault_thrust_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_thrust",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_thrust --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-ALT-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-003",
+   "title": "Roll/pitch rate spike [controller]",
+   "type": "rate_spike",
+   "subsystem": "controller",
+   "severity": "high",
+   "count_events": 2,
+   "count_runs": 2,
+   "value_range": [
+    3.4106,
+    5.337
+   ],
+   "unit": "rad/s",
+   "affected_runs": [
+    {
+     "run": "fault_gain_mpc_seed1",
+     "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed1",
+     "release": "mpc",
+     "scenario": "fault_gain",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 28.408,
+     "t_rel_s": 14.624
+    },
+    {
+     "run": "fault_gain_mpc_seed2",
+     "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+     "release": "mpc",
+     "scenario": "fault_gain",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 21.588,
+     "t_rel_s": 7.796
+    }
+   ],
+   "first_bad": {
+    "run": "fault_gain_mpc_seed2",
+    "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+    "t_first_bad_s": 21.588,
+    "t_rel_s": 7.796,
+    "detail": "roll/pitch rate peak 5.34 rad/s"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+    "ulog": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2/px4.ulg",
+    "scenario": "fault_gain",
+    "controller": "mpc",
+    "seed": 2,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_gain --controllers mpc --seeds 2"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-002",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-POS-003",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-004",
+   "title": "Mission tracking error above 0.5 m [offboard link]",
+   "type": "tracking_excursion",
+   "subsystem": "offboard link",
+   "severity": "high",
+   "count_events": 8,
+   "count_runs": 2,
+   "value_range": [
+    0.735,
+    0.9365
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "fault_latency_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_latency",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 4,
+     "first_bad_s": 23.808,
+     "t_rel_s": 10.136
+    },
+    {
+     "run": "fault_latency_baseline_ff_seed2",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed2",
+     "release": "baseline_ff",
+     "scenario": "fault_latency",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 4,
+     "first_bad_s": 23.876,
+     "t_rel_s": 10.22
+    }
+   ],
+   "first_bad": {
+    "run": "fault_latency_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+    "t_first_bad_s": 23.808,
+    "t_rel_s": 10.136,
+    "detail": "|p - p_ref| above 0.5 m for 4.76 s in MISSION (peak 0.91 m)"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_latency",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_latency --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-002",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-003",
+     "matrix_verdict": "FAIL"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": [
+    "secondary to command_delay in the same run"
+   ]
+  },
+  {
+   "id": "REG-005",
+   "title": "Mission tracking error above 0.5 m [offboard link]",
+   "type": "tracking_excursion",
+   "subsystem": "offboard link",
+   "severity": "high",
+   "count_events": 2,
+   "count_runs": 1,
+   "value_range": [
+    0.5006,
+    0.84
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "fault_dropout_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_dropout",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 2,
+     "first_bad_s": 25.744,
+     "t_rel_s": 11.992
+    }
+   ],
+   "first_bad": {
+    "run": "fault_dropout_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed1",
+    "t_first_bad_s": 25.744,
+    "t_rel_s": 11.992,
+    "detail": "|p - p_ref| above 0.5 m for 2.12 s in MISSION (peak 0.84 m)"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_dropout",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_dropout --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-002",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-003",
+     "matrix_verdict": "FAIL"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": [
+    "secondary to setpoint_dropout in the same run"
+   ]
+  },
+  {
+   "id": "REG-006",
+   "title": "Offboard setpoint stream stops [offboard link]",
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "count_events": 28,
+   "count_runs": 4,
+   "value_range": [
+    0.4,
+    0.44
+   ],
+   "unit": "s",
+   "affected_runs": [
+    {
+     "run": "fault_dropout_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_dropout",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 7,
+     "first_bad_s": 24.3723,
+     "t_rel_s": 10.6203
+    },
+    {
+     "run": "fault_dropout_baseline_ff_seed2",
+     "path": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed2",
+     "release": "baseline_ff",
+     "scenario": "fault_dropout",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 7,
+     "first_bad_s": 24.3922,
+     "t_rel_s": 10.3362
+    },
+    {
+     "run": "fault_dropout_mpc_seed1",
+     "path": "runs/analyzer_eval/fault_dropout/fault_dropout_mpc_seed1",
+     "release": "mpc",
+     "scenario": "fault_dropout",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 7,
+     "first_bad_s": 23.8921,
+     "t_rel_s": 10.5041
+    },
+    {
+     "run": "fault_dropout_mpc_seed2",
+     "path": "runs/analyzer_eval/fault_dropout/fault_dropout_mpc_seed2",
+     "release": "mpc",
+     "scenario": "fault_dropout",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 7,
+     "first_bad_s": 27.0002,
+     "t_rel_s": 10.5842
+    }
+   ],
+   "first_bad": {
+    "run": "fault_dropout_baseline_ff_seed2",
+    "path": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed2",
+    "t_first_bad_s": 24.3922,
+    "t_rel_s": 10.3362,
+    "detail": "no setpoint published for 420 ms (node stamp and receive time agree)"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed2",
+    "ulog": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed2/px4.ulg",
+    "scenario": "fault_dropout",
+    "controller": "baseline_ff",
+    "seed": 2,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_dropout --controllers baseline_ff --seeds 2"
+   },
+   "requirements": [
+    {
+     "id": "FC-TIM-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TIM-003",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-FS-001",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-007",
+   "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+   "type": "thrust_saturation",
+   "subsystem": "controller",
+   "severity": "medium",
+   "count_events": 4,
+   "count_runs": 4,
+   "value_range": [
+    0.0206,
+    0.0251
+   ],
+   "unit": "duty",
+   "affected_runs": [
+    {
+     "run": "fault_thrust_mild_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_thrust_mild",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 16.744,
+     "t_rel_s": 3.08
+    },
+    {
+     "run": "fault_thrust_mild_baseline_ff_seed2",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed2",
+     "release": "baseline_ff",
+     "scenario": "fault_thrust_mild",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 17.632,
+     "t_rel_s": 3.136
+    },
+    {
+     "run": "fault_thrust_mild_mpc_seed1",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed1",
+     "release": "mpc",
+     "scenario": "fault_thrust_mild",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 17.892,
+     "t_rel_s": 4.056
+    },
+    {
+     "run": "fault_thrust_mild_mpc_seed2",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed2",
+     "release": "mpc",
+     "scenario": "fault_thrust_mild",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 17.796,
+     "t_rel_s": 4.116
+    }
+   ],
+   "first_bad": {
+    "run": "fault_thrust_mild_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+    "t_first_bad_s": 16.744,
+    "t_rel_s": 3.08,
+    "detail": "thrust at MPC_THR_MAX=0.78 (or a motor >= 0.99) for 0.92 s; run duty 2.5 % of airborne time"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_thrust_mild",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_thrust_mild --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-ALT-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-008",
+   "title": "Analyzer: mission tracking RMSE / max above limit [offboard link]",
+   "type": "analyzer_tracking",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "count_events": 3,
+   "count_runs": 3,
+   "value_range": [
+    0.2912,
+    0.5826
+   ],
+   "unit": "rmse_m",
+   "affected_runs": [
+    {
+     "run": "fault_dropout_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_dropout",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 20.8,
+     "t_rel_s": 7.048
+    },
+    {
+     "run": "fault_latency_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_latency",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 20.608,
+     "t_rel_s": 6.936
+    },
+    {
+     "run": "fault_latency_baseline_ff_seed2",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed2",
+     "release": "baseline_ff",
+     "scenario": "fault_latency",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 20.66,
+     "t_rel_s": 7.004
+    }
+   ],
+   "first_bad": {
+    "run": "fault_latency_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+    "t_first_bad_s": 20.608,
+    "t_rel_s": 6.936,
+    "detail": "analyzer tracking: RMSE 0.583 m, max 0.936 m over MISSION"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_latency",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_latency --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": [
+    "secondary to command_delay in the same run",
+    "secondary to setpoint_dropout in the same run"
+   ]
+  },
+  {
+   "id": "REG-009",
+   "title": "Height and vertical velocity estimate disagree [host timing]",
+   "type": "estimator_inconsistency",
+   "subsystem": "host timing",
+   "severity": "medium",
+   "count_events": 3,
+   "count_runs": 3,
+   "value_range": [
+    0.3861,
+    0.7559
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "fault_latency_baseline_ff_seed2",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed2",
+     "release": "baseline_ff",
+     "scenario": "fault_latency",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 50.628,
+     "t_rel_s": 36.972
+    },
+    {
+     "run": "fault_thrust_mild_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_thrust_mild",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 50.964,
+     "t_rel_s": 37.3
+    },
+    {
+     "run": "fault_thrust_mild_baseline_ff_seed2",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed2",
+     "release": "baseline_ff",
+     "scenario": "fault_thrust_mild",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 52.308,
+     "t_rel_s": 37.812
+    }
+   ],
+   "first_bad": {
+    "run": "fault_latency_baseline_ff_seed2",
+    "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed2",
+    "t_first_bad_s": 50.628,
+    "t_rel_s": 36.972,
+    "detail": "integral of vz over 1 s differs from the height change by 0.39 m; largest ULog sample gap in the window 40 ms"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed2",
+    "ulog": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed2/px4.ulg",
+    "scenario": "fault_latency",
+    "controller": "baseline_ff",
+    "seed": 2,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_latency --controllers baseline_ff --seeds 2"
+   },
+   "requirements": [
+    {
+     "id": "FC-ALT-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-ALT-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": [
+    "ULog sample gap > 4 x median period (host stall)"
+   ]
+  },
+  {
+   "id": "REG-010",
+   "title": "Analyzer: velocity response lags the command [offboard link]",
+   "type": "analyzer_lag",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "count_events": 2,
+   "count_runs": 2,
+   "value_range": [
+    0.475,
+    0.4861
+   ],
+   "unit": "lag_s",
+   "affected_runs": [
+    {
+     "run": "fault_latency_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_latency",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 20.608,
+     "t_rel_s": 6.936
+    },
+    {
+     "run": "fault_latency_baseline_ff_seed2",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed2",
+     "release": "baseline_ff",
+     "scenario": "fault_latency",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 20.66,
+     "t_rel_s": 7.004
+    }
+   ],
+   "first_bad": {
+    "run": "fault_latency_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+    "t_first_bad_s": 20.608,
+    "t_rel_s": 6.936,
+    "detail": "analyzer lag: measured velocity lags the command by 475 ms (peak correlation 1.00)"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_latency",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_latency --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": [
+    "secondary to command_delay in the same run"
+   ]
+  },
+  {
+   "id": "REG-011",
+   "title": "Analyzer: oscillating tracking error [controller]",
+   "type": "analyzer_oscillation",
+   "subsystem": "controller",
+   "severity": "medium",
+   "count_events": 2,
+   "count_runs": 2,
+   "value_range": [
+    0.0537,
+    0.0939
+   ],
+   "unit": "hp_rms_m",
+   "affected_runs": [
+    {
+     "run": "fault_gain_mpc_seed1",
+     "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed1",
+     "release": "mpc",
+     "scenario": "fault_gain",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 20.664,
+     "t_rel_s": 6.88
+    },
+    {
+     "run": "fault_gain_mpc_seed2",
+     "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+     "release": "mpc",
+     "scenario": "fault_gain",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 20.712,
+     "t_rel_s": 6.92
+    }
+   ],
+   "first_bad": {
+    "run": "fault_gain_mpc_seed1",
+    "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed1",
+    "t_first_bad_s": 20.664,
+    "t_rel_s": 6.88,
+    "detail": "analyzer oscillation: high-passed error RMS 5.4 cm, peak 1.25 Hz holds 99 % of in-band power, zero-crossing rate 1.34 Hz"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed1",
+    "ulog": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed1/px4.ulg",
+    "scenario": "fault_gain",
+    "controller": "mpc",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_gain --controllers mpc --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-POS-003",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-012",
+   "title": "Analyzer: oscillating tracking error [offboard link]",
+   "type": "analyzer_oscillation",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "count_events": 2,
+   "count_runs": 2,
+   "value_range": [
+    0.022,
+    0.0269
+   ],
+   "unit": "hp_rms_m",
+   "affected_runs": [
+    {
+     "run": "fault_latency_mpc_seed1",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_mpc_seed1",
+     "release": "mpc",
+     "scenario": "fault_latency",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 21.096,
+     "t_rel_s": 7.0
+    },
+    {
+     "run": "fault_latency_mpc_seed2",
+     "path": "runs/analyzer_eval/fault_latency/fault_latency_mpc_seed2",
+     "release": "mpc",
+     "scenario": "fault_latency",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 20.632,
+     "t_rel_s": 6.928
+    }
+   ],
+   "first_bad": {
+    "run": "fault_latency_mpc_seed2",
+    "path": "runs/analyzer_eval/fault_latency/fault_latency_mpc_seed2",
+    "t_first_bad_s": 20.632,
+    "t_rel_s": 6.928,
+    "detail": "analyzer oscillation: high-passed error RMS 2.7 cm, peak 0.75 Hz holds 96 % of in-band power, zero-crossing rate 1.36 Hz"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_latency/fault_latency_mpc_seed2",
+    "ulog": "runs/analyzer_eval/fault_latency/fault_latency_mpc_seed2/px4.ulg",
+    "scenario": "fault_latency",
+    "controller": "mpc",
+    "seed": 2,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_latency --controllers mpc --seeds 2"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-POS-003",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": [
+    "secondary to command_delay in the same run"
+   ]
+  },
+  {
+   "id": "REG-013",
+   "title": "Analyzer: mission tracking RMSE / max above limit [controller]",
+   "type": "analyzer_tracking",
+   "subsystem": "controller",
+   "severity": "medium",
+   "count_events": 2,
+   "count_runs": 2,
+   "value_range": [
+    0.1953,
+    0.2023
+   ],
+   "unit": "rmse_m",
+   "affected_runs": [
+    {
+     "run": "fault_gain_mpc_seed2",
+     "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+     "release": "mpc",
+     "scenario": "fault_gain",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 20.712,
+     "t_rel_s": 6.92
+    },
+    {
+     "run": "fault_thrust_mild_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_thrust_mild",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 20.488,
+     "t_rel_s": 6.824
+    }
+   ],
+   "first_bad": {
+    "run": "fault_thrust_mild_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+    "t_first_bad_s": 20.488,
+    "t_rel_s": 6.824,
+    "detail": "analyzer tracking: RMSE 0.202 m, max 0.545 m over MISSION"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_thrust_mild",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_thrust_mild --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-014",
+   "title": "PX4 failsafe flag raised in flight [PX4 failsafe]",
+   "type": "px4_failsafe_flag",
+   "subsystem": "PX4 failsafe",
+   "severity": "medium",
+   "count_events": 2,
+   "count_runs": 2,
+   "value_range": [
+    1.0,
+    1.0
+   ],
+   "unit": "flag",
+   "affected_runs": [
+    {
+     "run": "fault_gain_baseline_ff_seed2",
+     "path": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2",
+     "release": "baseline_ff",
+     "scenario": "fault_gain",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 18.864,
+     "t_rel_s": 5.048
+    },
+    {
+     "run": "fault_thrust_mild_baseline_ff_seed2",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed2",
+     "release": "baseline_ff",
+     "scenario": "fault_thrust_mild",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 19.588,
+     "t_rel_s": 5.092
+    }
+   ],
+   "first_bad": {
+    "run": "fault_gain_baseline_ff_seed2",
+    "path": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2",
+    "t_first_bad_s": 18.864,
+    "t_rel_s": 5.048,
+    "detail": "failsafe_flags.battery_unhealthy set in flight; log: [failsafe] Failsafe activated"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2",
+    "ulog": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2/px4.ulg",
+    "scenario": "fault_gain",
+    "controller": "baseline_ff",
+    "seed": 2,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_gain --controllers baseline_ff --seeds 2"
+   },
+   "requirements": [
+    {
+     "id": "FC-FS-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-FS-004",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-MODE-003",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-015",
+   "title": "Sustained roll/pitch rate oscillation [controller]",
+   "type": "rate_oscillation",
+   "subsystem": "controller",
+   "severity": "medium",
+   "count_events": 2,
+   "count_runs": 2,
+   "value_range": [
+    2.4467,
+    4.0814
+   ],
+   "unit": "rad/s",
+   "affected_runs": [
+    {
+     "run": "fault_gain_mpc_seed1",
+     "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed1",
+     "release": "mpc",
+     "scenario": "fault_gain",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 22.608,
+     "t_rel_s": 8.824
+    },
+    {
+     "run": "fault_gain_mpc_seed2",
+     "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+     "release": "mpc",
+     "scenario": "fault_gain",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 18.228,
+     "t_rel_s": 4.436
+    }
+   ],
+   "first_bad": {
+    "run": "fault_gain_mpc_seed2",
+    "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+    "t_first_bad_s": 18.228,
+    "t_rel_s": 4.436,
+    "detail": "2 s RMS of the roll/pitch rate up to 4.08 rad/s for 34.1 s"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+    "ulog": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2/px4.ulg",
+    "scenario": "fault_gain",
+    "controller": "mpc",
+    "seed": 2,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_gain --controllers mpc --seeds 2"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-POS-003",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-016",
+   "title": "Recorder stall: setpoints arrive late in a burst [host timing]",
+   "type": "recorder_stall",
+   "subsystem": "host timing",
+   "severity": "medium",
+   "count_events": 2,
+   "count_runs": 2,
+   "value_range": [
+    0.1128,
+    0.1538
+   ],
+   "unit": "s",
+   "affected_runs": [
+    {
+     "run": "fault_thrust_mpc_seed1",
+     "path": "runs/analyzer_eval/fault_thrust/fault_thrust_mpc_seed1",
+     "release": "mpc",
+     "scenario": "fault_thrust",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 41.804,
+     "t_rel_s": 27.96
+    },
+    {
+     "run": "fault_thrust_mild_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_thrust_mild",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 28.784,
+     "t_rel_s": 15.12
+    }
+   ],
+   "first_bad": {
+    "run": "fault_thrust_mild_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+    "t_first_bad_s": 28.784,
+    "t_rel_s": 15.12,
+    "detail": "recorder received nothing for 113 ms while the node stamps stay 20 ms apart (late burst)"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_thrust_mild",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_thrust_mild --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TIM-002",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TIM-003",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [
+    {
+     "id": "PR-003",
+     "status": "open",
+     "summary": "Telemetry analyzer, dropouts check: 3 false positives in 22 runs without an injected dropout (gaps of 113, 154 and 679 ms)."
+    }
+   ],
+   "attribution": []
+  },
+  {
+   "id": "REG-017",
+   "title": "Height and vertical velocity estimate disagree [estimator]",
+   "type": "estimator_inconsistency",
+   "subsystem": "estimator",
+   "severity": "medium",
+   "count_events": 1,
+   "count_runs": 1,
+   "value_range": [
+    0.2731,
+    0.2731
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "fault_dropout_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_dropout",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 27.588,
+     "t_rel_s": 13.836
+    }
+   ],
+   "first_bad": {
+    "run": "fault_dropout_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed1",
+    "t_first_bad_s": 27.588,
+    "t_rel_s": 13.836,
+    "detail": "integral of vz over 1 s differs from the height change by 0.27 m; largest ULog sample gap in the window 8 ms"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_dropout",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_dropout --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-ALT-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-ALT-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-018",
+   "title": "Height and vertical velocity estimate disagree [estimator]",
+   "type": "estimator_inconsistency",
+   "subsystem": "estimator",
+   "severity": "medium",
+   "count_events": 1,
+   "count_runs": 1,
+   "value_range": [
+    0.2968,
+    0.2968
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "fault_thrust_mild_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_thrust_mild",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 47.92,
+     "t_rel_s": 34.256
+    }
+   ],
+   "first_bad": {
+    "run": "fault_thrust_mild_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+    "t_first_bad_s": 47.92,
+    "t_rel_s": 34.256,
+    "detail": "integral of vz over 1 s differs from the height change by 0.30 m; largest ULog sample gap in the window 12 ms"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_thrust_mild",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_thrust_mild --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-ALT-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-ALT-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-019",
+   "title": "Height and vertical velocity estimate disagree [estimator]",
+   "type": "estimator_inconsistency",
+   "subsystem": "estimator",
+   "severity": "medium",
+   "count_events": 2,
+   "count_runs": 1,
+   "value_range": [
+    0.3248,
+    0.3708
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "fault_thrust_mild_mpc_seed2",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed2",
+     "release": "mpc",
+     "scenario": "fault_thrust_mild",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 2,
+     "first_bad_s": 33.428,
+     "t_rel_s": 19.748
+    }
+   ],
+   "first_bad": {
+    "run": "fault_thrust_mild_mpc_seed2",
+    "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed2",
+    "t_first_bad_s": 33.428,
+    "t_rel_s": 19.748,
+    "detail": "integral of vz over 1 s differs from the height change by 0.37 m; largest ULog sample gap in the window 28 ms"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed2",
+    "ulog": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed2/px4.ulg",
+    "scenario": "fault_thrust_mild",
+    "controller": "mpc",
+    "seed": 2,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_thrust_mild --controllers mpc --seeds 2"
+   },
+   "requirements": [
+    {
+     "id": "FC-ALT-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-ALT-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-020",
+   "title": "Height and vertical velocity estimate disagree [host timing]",
+   "type": "estimator_inconsistency",
+   "subsystem": "host timing",
+   "severity": "medium",
+   "count_events": 1,
+   "count_runs": 1,
+   "value_range": [
+    0.5254,
+    0.5254
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "nominal_mpc_seed1",
+     "path": "runs/vnv/nominal/nominal_mpc_seed1",
+     "release": "mpc",
+     "scenario": "nominal",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 34.036,
+     "t_rel_s": 19.208
+    }
+   ],
+   "first_bad": {
+    "run": "nominal_mpc_seed1",
+    "path": "runs/vnv/nominal/nominal_mpc_seed1",
+    "t_first_bad_s": 34.036,
+    "t_rel_s": 19.208,
+    "detail": "integral of vz over 1 s differs from the height change by 0.53 m; largest ULog sample gap in the window 40 ms"
+   },
+   "repro": {
+    "run_dir": "runs/vnv/nominal/nominal_mpc_seed1",
+    "ulog": "runs/vnv/nominal/nominal_mpc_seed1/px4.ulg",
+    "scenario": "nominal",
+    "controller": "mpc",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario nominal --controllers mpc --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-ALT-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-ALT-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [
+    {
+     "id": "PR-002",
+     "status": "analysed",
+     "summary": "One of three MPC nominal runs (nominal_mpc_seed1) had a mission RMS error of 0.147 m (limit 0.10 m); the other two had 0.055 m and 0.051 m."
+    }
+   ],
+   "attribution": [
+    "ULog sample gap > 4 x median period (host stall)"
+   ]
+  },
+  {
+   "id": "REG-021",
+   "title": "Recorder stall: setpoints arrive late in a burst [host timing]",
+   "type": "recorder_stall",
+   "subsystem": "host timing",
+   "severity": "medium",
+   "count_events": 1,
+   "count_runs": 1,
+   "value_range": [
+    0.6789,
+    0.6789
+   ],
+   "unit": "s",
+   "affected_runs": [
+    {
+     "run": "fault_thrust_mild_mpc_seed1",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed1",
+     "release": "mpc",
+     "scenario": "fault_thrust_mild",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 26.8362,
+     "t_rel_s": 13.0002
+    }
+   ],
+   "first_bad": {
+    "run": "fault_thrust_mild_mpc_seed1",
+    "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed1",
+    "t_first_bad_s": 26.8362,
+    "t_rel_s": 13.0002,
+    "detail": "recorder received nothing for 679 ms while the node stamps stay 20 ms apart (late burst)"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed1",
+    "ulog": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed1/px4.ulg",
+    "scenario": "fault_thrust_mild",
+    "controller": "mpc",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_thrust_mild --controllers mpc --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TIM-002",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TIM-003",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [
+    {
+     "id": "PR-003",
+     "status": "open",
+     "summary": "Telemetry analyzer, dropouts check: 3 false positives in 22 runs without an injected dropout (gaps of 113, 154 and 679 ms)."
+    }
+   ],
+   "attribution": []
+  },
+  {
+   "id": "REG-022",
+   "title": "Mission tracking error above 0.5 m [controller]",
+   "type": "tracking_excursion",
+   "subsystem": "controller",
+   "severity": "medium",
+   "count_events": 2,
+   "count_runs": 1,
+   "value_range": [
+    0.5028,
+    0.5272
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "fault_gain_mpc_seed2",
+     "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+     "release": "mpc",
+     "scenario": "fault_gain",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 2,
+     "first_bad_s": 29.208,
+     "t_rel_s": 15.416
+    }
+   ],
+   "first_bad": {
+    "run": "fault_gain_mpc_seed2",
+    "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+    "t_first_bad_s": 29.208,
+    "t_rel_s": 15.416,
+    "detail": "|p - p_ref| above 0.5 m for 0.16 s in MISSION (peak 0.53 m)"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+    "ulog": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2/px4.ulg",
+    "scenario": "fault_gain",
+    "controller": "mpc",
+    "seed": 2,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_gain --controllers mpc --seeds 2"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-002",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-003",
+     "matrix_verdict": "FAIL"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-023",
+   "title": "Mission tracking error above 0.5 m [controller]",
+   "type": "tracking_excursion",
+   "subsystem": "controller",
+   "severity": "medium",
+   "count_events": 1,
+   "count_runs": 1,
+   "value_range": [
+    0.5445,
+    0.5445
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "fault_thrust_mild_baseline_ff_seed1",
+     "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+     "release": "baseline_ff",
+     "scenario": "fault_thrust_mild",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 47.344,
+     "t_rel_s": 33.68
+    }
+   ],
+   "first_bad": {
+    "run": "fault_thrust_mild_baseline_ff_seed1",
+    "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+    "t_first_bad_s": 47.344,
+    "t_rel_s": 33.68,
+    "detail": "|p - p_ref| above 0.5 m for 0.06 s in MISSION (peak 0.54 m)"
+   },
+   "repro": {
+    "run_dir": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+    "ulog": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1/px4.ulg",
+    "scenario": "fault_thrust_mild",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_thrust_mild --controllers baseline_ff --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-002",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-003",
+     "matrix_verdict": "FAIL"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  }
+ ]
+}

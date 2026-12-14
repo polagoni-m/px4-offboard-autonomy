@@ -1,0 +1,7 @@
+scenario,expected,runs,detected,top1,false_ticket_runs,other_subsystems_or_types
+nominal,-,6,,,1,estimator_inconsistency
+fault_gain,controller,4,2,2,,PX4 failsafe
+fault_latency,offboard link,4,4,4,,host timing
+fault_thrust,controller,4,4,4,,host timing
+fault_thrust_mild,controller,4,4,4,,PX4 failsafe;estimator;host timing
+fault_dropout,offboard link,4,4,4,,estimator

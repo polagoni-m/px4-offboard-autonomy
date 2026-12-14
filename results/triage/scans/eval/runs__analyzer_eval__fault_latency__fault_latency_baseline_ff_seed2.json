@@ -1,0 +1,222 @@
+{
+ "run": "fault_latency_baseline_ff_seed2",
+ "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed2",
+ "ulog": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed2/px4.ulg",
+ "scenario": "fault_latency",
+ "controller": "baseline_ff",
+ "seed": 2,
+ "px4_params_extra": "",
+ "ended": "COMPLETE",
+ "started": "2026-12-13T23:03:31",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_latency --controllers baseline_ff --seeds 2",
+ "takeoff_px4_s": 13.656,
+ "stats": {
+  "airborne_s": 40.496,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.3861,
+  "saturation_duty": 0.0,
+  "mpc_thr_max": 1.0,
+  "saturation_intervals": 0,
+  "rate_xy_max_rad_s": 0.1995,
+  "rate_xy_p99_rad_s": 0.0981,
+  "rate_xy_rms_max_rad_s": 0.0778,
+  "lpos_max_gap_s": 0.024,
+  "cpuload_max": 0.36,
+  "command_delay": {
+   "delay_s": 0.31,
+   "rms_best": 0.0058,
+   "rms_zero": 0.1706,
+   "samples": 180
+  },
+  "setpoint_gaps": {
+   "dropout": 0,
+   "recorder_stall": 0,
+   "clock_step": 1
+  },
+  "tracking_max_error_m": 0.9238,
+  "loop_period_max_ms": 25.6647
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "FLAG",
+   "value": 0.5762,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "FLAG",
+   "value": 0.4861,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "OK",
+   "value": 0.0087,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "command_delay",
+   "subsystem": "offboard link",
+   "severity": "high",
+   "t_first_bad_s": 13.656,
+   "t_rel_s": 0.0,
+   "duration_s": 37.368,
+   "value": 0.31,
+   "threshold": 0.1,
+   "unit": "s",
+   "detail": "PX4 receives the velocity command 310 ms after the node computed it (RMS mismatch 0.006 at that shift vs 0.171 m/s unshifted, 180 ULog samples)",
+   "source": "ulog+ros"
+  },
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 18.448,
+   "t_rel_s": 4.792,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "analyzer_tracking",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 20.66,
+   "t_rel_s": 7.004,
+   "duration_s": 30.5811,
+   "value": 0.5762,
+   "threshold": null,
+   "unit": "rmse_m",
+   "detail": "analyzer tracking: RMSE 0.576 m, max 0.924 m over MISSION",
+   "source": "analyzer",
+   "attributed_by": "secondary to command_delay in the same run"
+  },
+  {
+   "type": "analyzer_lag",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 20.66,
+   "t_rel_s": 7.004,
+   "duration_s": 30.5811,
+   "value": 0.4861,
+   "threshold": null,
+   "unit": "lag_s",
+   "detail": "analyzer lag: measured velocity lags the command by 486 ms (peak correlation 1.00)",
+   "source": "analyzer",
+   "attributed_by": "secondary to command_delay in the same run"
+  },
+  {
+   "type": "tracking_excursion",
+   "subsystem": "offboard link",
+   "severity": "high",
+   "t_first_bad_s": 23.876,
+   "t_rel_s": 10.22,
+   "duration_s": 4.6402,
+   "value": 0.9238,
+   "threshold": 0.5,
+   "unit": "m",
+   "detail": "|p - p_ref| above 0.5 m for 4.64 s in MISSION (peak 0.92 m)",
+   "source": "ros",
+   "attributed_by": "secondary to command_delay in the same run"
+  },
+  {
+   "type": "tracking_excursion",
+   "subsystem": "offboard link",
+   "severity": "high",
+   "t_first_bad_s": 29.876,
+   "t_rel_s": 16.22,
+   "duration_s": 4.3197,
+   "value": 0.735,
+   "threshold": 0.5,
+   "unit": "m",
+   "detail": "|p - p_ref| above 0.5 m for 4.32 s in MISSION (peak 0.74 m)",
+   "source": "ros",
+   "attributed_by": "secondary to command_delay in the same run"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 30.9162,
+   "t_rel_s": 17.2602,
+   "duration_s": 0.0,
+   "value": 1.3782,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 1378 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "tracking_excursion",
+   "subsystem": "offboard link",
+   "severity": "high",
+   "t_first_bad_s": 40.036,
+   "t_rel_s": 26.38,
+   "duration_s": 4.2803,
+   "value": 0.8107,
+   "threshold": 0.5,
+   "unit": "m",
+   "detail": "|p - p_ref| above 0.5 m for 4.28 s in MISSION (peak 0.81 m)",
+   "source": "ros",
+   "attributed_by": "secondary to command_delay in the same run"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 41.768,
+   "t_rel_s": 28.112,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  },
+  {
+   "type": "tracking_excursion",
+   "subsystem": "offboard link",
+   "severity": "high",
+   "t_first_bad_s": 45.756,
+   "t_rel_s": 32.1,
+   "duration_s": 3.581,
+   "value": 0.9,
+   "threshold": 0.5,
+   "unit": "m",
+   "detail": "|p - p_ref| above 0.5 m for 3.58 s in MISSION (peak 0.90 m)",
+   "source": "ros",
+   "attributed_by": "secondary to command_delay in the same run"
+  },
+  {
+   "type": "estimator_inconsistency",
+   "subsystem": "host timing",
+   "severity": "medium",
+   "t_first_bad_s": 50.628,
+   "t_rel_s": 36.972,
+   "duration_s": 4.26,
+   "value": 0.3861,
+   "threshold": 0.27,
+   "unit": "m",
+   "detail": "integral of vz over 1 s differs from the height change by 0.39 m; largest ULog sample gap in the window 40 ms",
+   "source": "ulog",
+   "attributed_by": "ULog sample gap > 4 x median period (host stall)"
+  }
+ ],
+ "bytes_read": 17276429,
+ "scan_s": 0.271
+}

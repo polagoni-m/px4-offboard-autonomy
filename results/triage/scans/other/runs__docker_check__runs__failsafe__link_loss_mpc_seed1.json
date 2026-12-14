@@ -1,0 +1,164 @@
+{
+ "run": "link_loss_mpc_seed1",
+ "path": "runs/docker_check/runs/failsafe/link_loss_mpc_seed1",
+ "ulog": "runs/docker_check/runs/failsafe/link_loss_mpc_seed1/px4.ulg",
+ "scenario": "link_loss",
+ "controller": "mpc",
+ "seed": 1,
+ "px4_params_extra": "",
+ "ended": "ABORTED",
+ "started": "2026-12-14T07:44:38",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario link_loss --controllers mpc --seeds 1",
+ "takeoff_px4_s": 13.624,
+ "stats": {
+  "airborne_s": 21.024,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.1341,
+  "saturation_duty": 0.0,
+  "mpc_thr_max": 1.0,
+  "saturation_intervals": 0,
+  "rate_xy_max_rad_s": 0.7731,
+  "rate_xy_p99_rad_s": 0.4328,
+  "rate_xy_rms_max_rad_s": 0.2626,
+  "lpos_max_gap_s": 0.016,
+  "cpuload_max": 0.4,
+  "command_delay": {
+   "delay_s": 0.01,
+   "rms_best": 0.0015,
+   "rms_zero": 0.0108,
+   "samples": 70
+  },
+  "setpoint_gaps": {
+   "dropout": 1,
+   "recorder_stall": 0,
+   "clock_step": 1
+  },
+  "tracking_max_error_m": 0.2368,
+  "loop_period_max_ms": 20.7056
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "OK",
+   "value": 0.0799,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.0959,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "OK",
+   "value": 0.0077,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "FLAG",
+   "value": 1.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 19.084,
+   "t_rel_s": 5.46,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 22.0802,
+   "t_rel_s": 8.4562,
+   "duration_s": 0.0,
+   "value": 1.2892,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 1289 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "severity": "high",
+   "t_first_bad_s": 28.5202,
+   "t_rel_s": 14.8962,
+   "duration_s": 1.0797,
+   "value": 1.0797,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "no setpoint published for 1080 ms (node stamp and receive time agree) at the edge of the streaming window",
+   "source": "ros"
+  },
+  {
+   "type": "px4_failsafe_flag",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 29.584,
+   "t_rel_s": 15.96,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "flag",
+   "detail": "failsafe_flags.offboard_control_signal_lost set in flight; log: [failsafe] Failsafe activated",
+   "source": "ulog",
+   "flag": "offboard_control_signal_lost"
+  },
+  {
+   "type": "px4_mode_change",
+   "subsystem": "PX4 failsafe",
+   "severity": "high",
+   "t_first_bad_s": 29.596,
+   "t_rel_s": 15.972,
+   "duration_s": 0.0,
+   "value": 18.0,
+   "threshold": 14.0,
+   "unit": "nav_state",
+   "detail": "PX4 left OFFBOARD (14 -> 18) while armed, before the node requested a landing; vehicle_status.failsafe=1; log: [failsafe] Failsafe activated",
+   "source": "ulog"
+  },
+  {
+   "type": "node_failsafe",
+   "subsystem": "PX4 failsafe",
+   "severity": "high",
+   "t_first_bad_s": 29.6002,
+   "t_rel_s": 15.9762,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "event",
+   "detail": "node event: MISSION -> PX4_FAILSAFE: PX4 left OFFBOARD (failsafe or override)",
+   "source": "ros"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 32.68,
+   "t_rel_s": 19.056,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  }
+ ],
+ "bytes_read": 10874323,
+ "scan_s": 0.169
+}

@@ -1,0 +1,9 @@
+{
+ "runs": 26,
+ "wall_s": 6.72,
+ "bytes": 458863267,
+ "gb": 0.4589,
+ "runs_per_min": 232.26,
+ "analyzer": true,
+ "cpu_count": 12
+}

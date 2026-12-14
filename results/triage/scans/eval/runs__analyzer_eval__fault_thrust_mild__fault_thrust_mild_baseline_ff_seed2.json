@@ -1,0 +1,178 @@
+{
+ "run": "fault_thrust_mild_baseline_ff_seed2",
+ "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed2",
+ "ulog": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed2/px4.ulg",
+ "scenario": "fault_thrust_mild",
+ "controller": "baseline_ff",
+ "seed": 2,
+ "px4_params_extra": "",
+ "ended": "COMPLETE",
+ "started": "2026-12-13T23:13:17",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_thrust_mild --controllers baseline_ff --seeds 2",
+ "takeoff_px4_s": 14.496,
+ "stats": {
+  "airborne_s": 40.852,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.6468,
+  "saturation_duty": 0.0245,
+  "mpc_thr_max": 0.78,
+  "saturation_intervals": 1,
+  "rate_xy_max_rad_s": 0.1004,
+  "rate_xy_p99_rad_s": 0.0785,
+  "rate_xy_rms_max_rad_s": 0.0686,
+  "lpos_max_gap_s": 0.028,
+  "cpuload_max": 0.34,
+  "command_delay": {
+   "delay_s": 0.01,
+   "rms_best": 0.0028,
+   "rms_zero": 0.0065,
+   "samples": 182
+  },
+  "setpoint_gaps": {
+   "dropout": 0,
+   "recorder_stall": 0,
+   "clock_step": 2
+  },
+  "tracking_max_error_m": 0.4993,
+  "loop_period_max_ms": 30.6923
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "OK",
+   "value": 0.1905,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.1792,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "OK",
+   "value": 0.006,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0245,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 16.196,
+   "t_rel_s": 1.7,
+   "duration_s": 0.0,
+   "value": 1.3985,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 1399 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "thrust_saturation",
+   "subsystem": "controller",
+   "severity": "medium",
+   "t_first_bad_s": 17.632,
+   "t_rel_s": 3.136,
+   "duration_s": 0.924,
+   "value": 0.0245,
+   "threshold": 0.05,
+   "unit": "duty",
+   "detail": "thrust at MPC_THR_MAX=0.78 (or a motor >= 0.99) for 0.92 s; run duty 2.4 % of airborne time",
+   "source": "ulog"
+  },
+  {
+   "type": "px4_failsafe_flag",
+   "subsystem": "PX4 failsafe",
+   "severity": "medium",
+   "t_first_bad_s": 19.588,
+   "t_rel_s": 5.092,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "flag",
+   "detail": "failsafe_flags.battery_unhealthy set in flight; log: [failsafe] Failsafe activated",
+   "source": "ulog",
+   "flag": "battery_unhealthy"
+  },
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 19.656,
+   "t_rel_s": 5.16,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 24.668,
+   "t_rel_s": 10.172,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 48.0603,
+   "t_rel_s": 33.5643,
+   "duration_s": 0.0,
+   "value": 1.3063,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 1306 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "estimator_inconsistency",
+   "subsystem": "host timing",
+   "severity": "medium",
+   "t_first_bad_s": 52.308,
+   "t_rel_s": 37.812,
+   "duration_s": 4.948,
+   "value": 0.6468,
+   "threshold": 0.27,
+   "unit": "m",
+   "detail": "integral of vz over 1 s differs from the height change by 0.65 m; largest ULog sample gap in the window 40 ms",
+   "source": "ulog",
+   "attributed_by": "ULog sample gap > 4 x median period (host stall)"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 58.856,
+   "t_rel_s": 44.36,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  }
+ ],
+ "bytes_read": 16998766,
+ "scan_s": 0.242
+}

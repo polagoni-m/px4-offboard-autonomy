@@ -1,0 +1,191 @@
+{
+ "run": "fault_thrust_mild_baseline_ff_seed1",
+ "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+ "ulog": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1/px4.ulg",
+ "scenario": "fault_thrust_mild",
+ "controller": "baseline_ff",
+ "seed": 1,
+ "px4_params_extra": "",
+ "ended": "COMPLETE",
+ "started": "2026-12-13T23:10:54",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_thrust_mild --controllers baseline_ff --seeds 1",
+ "takeoff_px4_s": 13.664,
+ "stats": {
+  "airborne_s": 40.616,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.7559,
+  "saturation_duty": 0.0251,
+  "mpc_thr_max": 0.78,
+  "saturation_intervals": 1,
+  "rate_xy_max_rad_s": 0.1516,
+  "rate_xy_p99_rad_s": 0.1088,
+  "rate_xy_rms_max_rad_s": 0.0893,
+  "lpos_max_gap_s": 0.02,
+  "cpuload_max": 0.38,
+  "command_delay": {
+   "delay_s": 0.01,
+   "rms_best": 0.003,
+   "rms_zero": 0.0045,
+   "samples": 181
+  },
+  "setpoint_gaps": {
+   "dropout": 0,
+   "recorder_stall": 1,
+   "clock_step": 1
+  },
+  "tracking_max_error_m": 0.5445,
+  "loop_period_max_ms": 28.5673
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "FLAG",
+   "value": 0.2023,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.1866,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "OK",
+   "value": 0.0094,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0251,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "FLAG",
+   "value": 1.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "thrust_saturation",
+   "subsystem": "controller",
+   "severity": "medium",
+   "t_first_bad_s": 16.744,
+   "t_rel_s": 3.08,
+   "duration_s": 0.92,
+   "value": 0.0251,
+   "threshold": 0.05,
+   "unit": "duty",
+   "detail": "thrust at MPC_THR_MAX=0.78 (or a motor >= 0.99) for 0.92 s; run duty 2.5 % of airborne time",
+   "source": "ulog"
+  },
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 18.748,
+   "t_rel_s": 5.084,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "analyzer_tracking",
+   "subsystem": "controller",
+   "severity": "medium",
+   "t_first_bad_s": 20.488,
+   "t_rel_s": 6.824,
+   "duration_s": 30.5396,
+   "value": 0.2023,
+   "threshold": null,
+   "unit": "rmse_m",
+   "detail": "analyzer tracking: RMSE 0.202 m, max 0.545 m over MISSION",
+   "source": "analyzer"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 25.4881,
+   "t_rel_s": 11.8241,
+   "duration_s": 0.0,
+   "value": 1.2593,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 1259 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "recorder_stall",
+   "subsystem": "host timing",
+   "severity": "medium",
+   "t_first_bad_s": 28.784,
+   "t_rel_s": 15.12,
+   "duration_s": 0.1128,
+   "value": 0.1128,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "recorder received nothing for 113 ms while the node stamps stay 20 ms apart (late burst)",
+   "source": "ros"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 35.68,
+   "t_rel_s": 22.016,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  },
+  {
+   "type": "tracking_excursion",
+   "subsystem": "controller",
+   "severity": "medium",
+   "t_first_bad_s": 47.344,
+   "t_rel_s": 33.68,
+   "duration_s": 0.0614,
+   "value": 0.5445,
+   "threshold": 0.5,
+   "unit": "m",
+   "detail": "|p - p_ref| above 0.5 m for 0.06 s in MISSION (peak 0.54 m)",
+   "source": "ros"
+  },
+  {
+   "type": "estimator_inconsistency",
+   "subsystem": "estimator",
+   "severity": "medium",
+   "t_first_bad_s": 47.92,
+   "t_rel_s": 34.256,
+   "duration_s": 1.98,
+   "value": 0.2968,
+   "threshold": 0.27,
+   "unit": "m",
+   "detail": "integral of vz over 1 s differs from the height change by 0.30 m; largest ULog sample gap in the window 12 ms",
+   "source": "ulog",
+   "attributed_by": ""
+  },
+  {
+   "type": "estimator_inconsistency",
+   "subsystem": "host timing",
+   "severity": "medium",
+   "t_first_bad_s": 50.964,
+   "t_rel_s": 37.3,
+   "duration_s": 5.068,
+   "value": 0.7559,
+   "threshold": 0.27,
+   "unit": "m",
+   "detail": "integral of vz over 1 s differs from the height change by 0.76 m; largest ULog sample gap in the window 44 ms",
+   "source": "ulog",
+   "attributed_by": "ULog sample gap > 4 x median period (host stall)"
+  }
+ ],
+ "bytes_read": 17235883,
+ "scan_s": 0.261
+}

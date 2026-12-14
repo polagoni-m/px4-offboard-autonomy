@@ -1,0 +1,138 @@
+{
+ "run": "fault_latency_mpc_seed2",
+ "path": "runs/analyzer_eval/fault_latency/fault_latency_mpc_seed2",
+ "ulog": "runs/analyzer_eval/fault_latency/fault_latency_mpc_seed2/px4.ulg",
+ "scenario": "fault_latency",
+ "controller": "mpc",
+ "seed": 2,
+ "px4_params_extra": "",
+ "ended": "COMPLETE",
+ "started": "2026-12-13T23:02:19",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_latency --controllers mpc --seeds 2",
+ "takeoff_px4_s": 13.704,
+ "stats": {
+  "airborne_s": 41.86,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.1771,
+  "saturation_duty": 0.0,
+  "mpc_thr_max": 1.0,
+  "saturation_intervals": 0,
+  "rate_xy_max_rad_s": 0.1428,
+  "rate_xy_p99_rad_s": 0.1192,
+  "rate_xy_rms_max_rad_s": 0.0887,
+  "lpos_max_gap_s": 0.016,
+  "cpuload_max": 0.4,
+  "command_delay": {
+   "delay_s": 0.31,
+   "rms_best": 0.0068,
+   "rms_zero": 0.2976,
+   "samples": 182
+  },
+  "setpoint_gaps": {
+   "dropout": 0,
+   "recorder_stall": 0,
+   "clock_step": 1
+  },
+  "tracking_max_error_m": 0.2485,
+  "loop_period_max_ms": 22.231
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "OK",
+   "value": 0.1119,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.0777,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "FLAG",
+   "value": 0.0269,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "command_delay",
+   "subsystem": "offboard link",
+   "severity": "high",
+   "t_first_bad_s": 13.704,
+   "t_rel_s": 0.0,
+   "duration_s": 37.516,
+   "value": 0.31,
+   "threshold": 0.1,
+   "unit": "s",
+   "detail": "PX4 receives the velocity command 310 ms after the node computed it (RMS mismatch 0.007 at that shift vs 0.298 m/s unshifted, 182 ULog samples)",
+   "source": "ulog+ros"
+  },
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 19.652,
+   "t_rel_s": 5.948,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "analyzer_oscillation",
+   "subsystem": "offboard link",
+   "severity": "medium",
+   "t_first_bad_s": 20.632,
+   "t_rel_s": 6.928,
+   "duration_s": 30.5984,
+   "value": 0.0269,
+   "threshold": null,
+   "unit": "hp_rms_m",
+   "detail": "analyzer oscillation: high-passed error RMS 2.7 cm, peak 0.75 Hz holds 96 % of in-band power, zero-crossing rate 1.36 Hz",
+   "source": "analyzer",
+   "attributed_by": "secondary to command_delay in the same run"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 35.5721,
+   "t_rel_s": 21.8681,
+   "duration_s": 0.0,
+   "value": 1.1796,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 1180 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 45.844,
+   "t_rel_s": 32.14,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  }
+ ],
+ "bytes_read": 17820922,
+ "scan_s": 0.26
+}

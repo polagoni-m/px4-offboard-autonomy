@@ -1,0 +1,816 @@
+{
+ "runs": [
+  {
+   "run": "fault_dropout_baseline_ff_seed1",
+   "path": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed1",
+   "scenario": "fault_dropout",
+   "controller": "baseline_ff",
+   "expected": "offboard link",
+   "subsystems": [
+    "estimator",
+    "offboard link"
+   ],
+   "top_subsystem": "offboard link",
+   "top_type": "tracking_excursion",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 11,
+   "types": [
+    "analyzer_tracking",
+    "estimator_inconsistency",
+    "setpoint_dropout",
+    "tracking_excursion"
+   ]
+  },
+  {
+   "run": "fault_dropout_baseline_ff_seed2",
+   "path": "runs/analyzer_eval/fault_dropout/fault_dropout_baseline_ff_seed2",
+   "scenario": "fault_dropout",
+   "controller": "baseline_ff",
+   "expected": "offboard link",
+   "subsystems": [
+    "offboard link"
+   ],
+   "top_subsystem": "offboard link",
+   "top_type": "setpoint_dropout",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 7,
+   "types": [
+    "setpoint_dropout"
+   ]
+  },
+  {
+   "run": "fault_dropout_mpc_seed1",
+   "path": "runs/analyzer_eval/fault_dropout/fault_dropout_mpc_seed1",
+   "scenario": "fault_dropout",
+   "controller": "mpc",
+   "expected": "offboard link",
+   "subsystems": [
+    "offboard link"
+   ],
+   "top_subsystem": "offboard link",
+   "top_type": "setpoint_dropout",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 7,
+   "types": [
+    "setpoint_dropout"
+   ]
+  },
+  {
+   "run": "fault_dropout_mpc_seed2",
+   "path": "runs/analyzer_eval/fault_dropout/fault_dropout_mpc_seed2",
+   "scenario": "fault_dropout",
+   "controller": "mpc",
+   "expected": "offboard link",
+   "subsystems": [
+    "offboard link"
+   ],
+   "top_subsystem": "offboard link",
+   "top_type": "setpoint_dropout",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 7,
+   "types": [
+    "setpoint_dropout"
+   ]
+  },
+  {
+   "run": "fault_gain_baseline_ff_seed1",
+   "path": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed1",
+   "scenario": "fault_gain",
+   "controller": "baseline_ff",
+   "expected": "controller",
+   "subsystems": [],
+   "top_subsystem": null,
+   "top_type": null,
+   "detected": false,
+   "top1": false,
+   "ticket_events": 0,
+   "types": []
+  },
+  {
+   "run": "fault_gain_baseline_ff_seed2",
+   "path": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2",
+   "scenario": "fault_gain",
+   "controller": "baseline_ff",
+   "expected": "controller",
+   "subsystems": [
+    "PX4 failsafe"
+   ],
+   "top_subsystem": "PX4 failsafe",
+   "top_type": "px4_failsafe_flag",
+   "detected": false,
+   "top1": false,
+   "ticket_events": 1,
+   "types": [
+    "px4_failsafe_flag"
+   ]
+  },
+  {
+   "run": "fault_gain_mpc_seed1",
+   "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed1",
+   "scenario": "fault_gain",
+   "controller": "mpc",
+   "expected": "controller",
+   "subsystems": [
+    "controller"
+   ],
+   "top_subsystem": "controller",
+   "top_type": "rate_spike",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 3,
+   "types": [
+    "analyzer_oscillation",
+    "rate_oscillation",
+    "rate_spike"
+   ]
+  },
+  {
+   "run": "fault_gain_mpc_seed2",
+   "path": "runs/analyzer_eval/fault_gain/fault_gain_mpc_seed2",
+   "scenario": "fault_gain",
+   "controller": "mpc",
+   "expected": "controller",
+   "subsystems": [
+    "controller"
+   ],
+   "top_subsystem": "controller",
+   "top_type": "rate_spike",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 6,
+   "types": [
+    "analyzer_oscillation",
+    "analyzer_tracking",
+    "rate_oscillation",
+    "rate_spike",
+    "tracking_excursion"
+   ]
+  },
+  {
+   "run": "fault_latency_baseline_ff_seed1",
+   "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed1",
+   "scenario": "fault_latency",
+   "controller": "baseline_ff",
+   "expected": "offboard link",
+   "subsystems": [
+    "offboard link"
+   ],
+   "top_subsystem": "offboard link",
+   "top_type": "command_delay",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 7,
+   "types": [
+    "analyzer_lag",
+    "analyzer_tracking",
+    "command_delay",
+    "tracking_excursion"
+   ]
+  },
+  {
+   "run": "fault_latency_baseline_ff_seed2",
+   "path": "runs/analyzer_eval/fault_latency/fault_latency_baseline_ff_seed2",
+   "scenario": "fault_latency",
+   "controller": "baseline_ff",
+   "expected": "offboard link",
+   "subsystems": [
+    "host timing",
+    "offboard link"
+   ],
+   "top_subsystem": "offboard link",
+   "top_type": "command_delay",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 8,
+   "types": [
+    "analyzer_lag",
+    "analyzer_tracking",
+    "command_delay",
+    "estimator_inconsistency",
+    "tracking_excursion"
+   ]
+  },
+  {
+   "run": "fault_latency_mpc_seed1",
+   "path": "runs/analyzer_eval/fault_latency/fault_latency_mpc_seed1",
+   "scenario": "fault_latency",
+   "controller": "mpc",
+   "expected": "offboard link",
+   "subsystems": [
+    "offboard link"
+   ],
+   "top_subsystem": "offboard link",
+   "top_type": "command_delay",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 2,
+   "types": [
+    "analyzer_oscillation",
+    "command_delay"
+   ]
+  },
+  {
+   "run": "fault_latency_mpc_seed2",
+   "path": "runs/analyzer_eval/fault_latency/fault_latency_mpc_seed2",
+   "scenario": "fault_latency",
+   "controller": "mpc",
+   "expected": "offboard link",
+   "subsystems": [
+    "offboard link"
+   ],
+   "top_subsystem": "offboard link",
+   "top_type": "command_delay",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 2,
+   "types": [
+    "analyzer_oscillation",
+    "command_delay"
+   ]
+  },
+  {
+   "run": "fault_thrust_baseline_ff_seed1",
+   "path": "runs/analyzer_eval/fault_thrust/fault_thrust_baseline_ff_seed1",
+   "scenario": "fault_thrust",
+   "controller": "baseline_ff",
+   "expected": "controller",
+   "subsystems": [
+    "controller"
+   ],
+   "top_subsystem": "controller",
+   "top_type": "thrust_saturation",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 2,
+   "types": [
+    "thrust_saturation"
+   ]
+  },
+  {
+   "run": "fault_thrust_baseline_ff_seed2",
+   "path": "runs/analyzer_eval/fault_thrust/fault_thrust_baseline_ff_seed2",
+   "scenario": "fault_thrust",
+   "controller": "baseline_ff",
+   "expected": "controller",
+   "subsystems": [
+    "controller"
+   ],
+   "top_subsystem": "controller",
+   "top_type": "thrust_saturation",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 2,
+   "types": [
+    "thrust_saturation"
+   ]
+  },
+  {
+   "run": "fault_thrust_mpc_seed1",
+   "path": "runs/analyzer_eval/fault_thrust/fault_thrust_mpc_seed1",
+   "scenario": "fault_thrust",
+   "controller": "mpc",
+   "expected": "controller",
+   "subsystems": [
+    "controller",
+    "host timing"
+   ],
+   "top_subsystem": "controller",
+   "top_type": "thrust_saturation",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 3,
+   "types": [
+    "recorder_stall",
+    "thrust_saturation"
+   ]
+  },
+  {
+   "run": "fault_thrust_mpc_seed2",
+   "path": "runs/analyzer_eval/fault_thrust/fault_thrust_mpc_seed2",
+   "scenario": "fault_thrust",
+   "controller": "mpc",
+   "expected": "controller",
+   "subsystems": [
+    "controller"
+   ],
+   "top_subsystem": "controller",
+   "top_type": "thrust_saturation",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 2,
+   "types": [
+    "thrust_saturation"
+   ]
+  },
+  {
+   "run": "fault_thrust_mild_baseline_ff_seed1",
+   "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1",
+   "scenario": "fault_thrust_mild",
+   "controller": "baseline_ff",
+   "expected": "controller",
+   "subsystems": [
+    "controller",
+    "estimator",
+    "host timing"
+   ],
+   "top_subsystem": "controller",
+   "top_type": "thrust_saturation",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 6,
+   "types": [
+    "analyzer_tracking",
+    "estimator_inconsistency",
+    "recorder_stall",
+    "thrust_saturation",
+    "tracking_excursion"
+   ]
+  },
+  {
+   "run": "fault_thrust_mild_baseline_ff_seed2",
+   "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed2",
+   "scenario": "fault_thrust_mild",
+   "controller": "baseline_ff",
+   "expected": "controller",
+   "subsystems": [
+    "PX4 failsafe",
+    "controller",
+    "host timing"
+   ],
+   "top_subsystem": "controller",
+   "top_type": "thrust_saturation",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 3,
+   "types": [
+    "estimator_inconsistency",
+    "px4_failsafe_flag",
+    "thrust_saturation"
+   ]
+  },
+  {
+   "run": "fault_thrust_mild_mpc_seed1",
+   "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed1",
+   "scenario": "fault_thrust_mild",
+   "controller": "mpc",
+   "expected": "controller",
+   "subsystems": [
+    "controller",
+    "host timing"
+   ],
+   "top_subsystem": "controller",
+   "top_type": "thrust_saturation",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 2,
+   "types": [
+    "recorder_stall",
+    "thrust_saturation"
+   ]
+  },
+  {
+   "run": "fault_thrust_mild_mpc_seed2",
+   "path": "runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_mpc_seed2",
+   "scenario": "fault_thrust_mild",
+   "controller": "mpc",
+   "expected": "controller",
+   "subsystems": [
+    "controller",
+    "estimator"
+   ],
+   "top_subsystem": "controller",
+   "top_type": "thrust_saturation",
+   "detected": true,
+   "top1": true,
+   "ticket_events": 3,
+   "types": [
+    "estimator_inconsistency",
+    "thrust_saturation"
+   ]
+  },
+  {
+   "run": "nominal_baseline_ff_seed1",
+   "path": "runs/vnv/nominal/nominal_baseline_ff_seed1",
+   "scenario": "nominal",
+   "controller": "baseline_ff",
+   "expected": null,
+   "subsystems": [],
+   "top_subsystem": null,
+   "top_type": null,
+   "detected": null,
+   "top1": null,
+   "ticket_events": 0,
+   "types": []
+  },
+  {
+   "run": "nominal_baseline_ff_seed2",
+   "path": "runs/vnv/nominal/nominal_baseline_ff_seed2",
+   "scenario": "nominal",
+   "controller": "baseline_ff",
+   "expected": null,
+   "subsystems": [],
+   "top_subsystem": null,
+   "top_type": null,
+   "detected": null,
+   "top1": null,
+   "ticket_events": 0,
+   "types": []
+  },
+  {
+   "run": "nominal_baseline_ff_seed3",
+   "path": "runs/vnv/nominal/nominal_baseline_ff_seed3",
+   "scenario": "nominal",
+   "controller": "baseline_ff",
+   "expected": null,
+   "subsystems": [],
+   "top_subsystem": null,
+   "top_type": null,
+   "detected": null,
+   "top1": null,
+   "ticket_events": 0,
+   "types": []
+  },
+  {
+   "run": "nominal_mpc_seed1",
+   "path": "runs/vnv/nominal/nominal_mpc_seed1",
+   "scenario": "nominal",
+   "controller": "mpc",
+   "expected": null,
+   "subsystems": [
+    "host timing"
+   ],
+   "top_subsystem": "host timing",
+   "top_type": "estimator_inconsistency",
+   "detected": null,
+   "top1": null,
+   "ticket_events": 1,
+   "types": [
+    "estimator_inconsistency"
+   ]
+  },
+  {
+   "run": "nominal_mpc_seed2",
+   "path": "runs/vnv/nominal/nominal_mpc_seed2",
+   "scenario": "nominal",
+   "controller": "mpc",
+   "expected": null,
+   "subsystems": [],
+   "top_subsystem": null,
+   "top_type": null,
+   "detected": null,
+   "top1": null,
+   "ticket_events": 0,
+   "types": []
+  },
+  {
+   "run": "nominal_mpc_seed3",
+   "path": "runs/vnv/nominal/nominal_mpc_seed3",
+   "scenario": "nominal",
+   "controller": "mpc",
+   "expected": null,
+   "subsystems": [],
+   "top_subsystem": null,
+   "top_type": null,
+   "detected": null,
+   "top1": null,
+   "ticket_events": 0,
+   "types": []
+  }
+ ],
+ "per_scenario": [
+  {
+   "scenario": "nominal",
+   "expected": "-",
+   "runs": 6,
+   "runs_with_tickets": 1,
+   "types": [
+    "estimator_inconsistency"
+   ]
+  },
+  {
+   "scenario": "fault_gain",
+   "expected": "controller",
+   "runs": 4,
+   "detected": 2,
+   "top1": 2,
+   "other_subsystems": [
+    "PX4 failsafe"
+   ]
+  },
+  {
+   "scenario": "fault_latency",
+   "expected": "offboard link",
+   "runs": 4,
+   "detected": 4,
+   "top1": 4,
+   "other_subsystems": [
+    "host timing"
+   ]
+  },
+  {
+   "scenario": "fault_thrust",
+   "expected": "controller",
+   "runs": 4,
+   "detected": 4,
+   "top1": 4,
+   "other_subsystems": [
+    "host timing"
+   ]
+  },
+  {
+   "scenario": "fault_thrust_mild",
+   "expected": "controller",
+   "runs": 4,
+   "detected": 4,
+   "top1": 4,
+   "other_subsystems": [
+    "PX4 failsafe",
+    "estimator",
+    "host timing"
+   ]
+  },
+  {
+   "scenario": "fault_dropout",
+   "expected": "offboard link",
+   "runs": 4,
+   "detected": 4,
+   "top1": 4,
+   "other_subsystems": [
+    "estimator"
+   ]
+  }
+ ],
+ "clusters": [
+  {
+   "cluster": 0,
+   "type": "analyzer_lag",
+   "subsystem": "offboard link",
+   "instances": 2,
+   "majority": "fault_latency",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_latency": 2
+   }
+  },
+  {
+   "cluster": 1,
+   "type": "analyzer_oscillation",
+   "subsystem": "controller",
+   "instances": 2,
+   "majority": "fault_gain",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_gain": 2
+   }
+  },
+  {
+   "cluster": 2,
+   "type": "analyzer_oscillation",
+   "subsystem": "offboard link",
+   "instances": 2,
+   "majority": "fault_latency",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_latency": 2
+   }
+  },
+  {
+   "cluster": 3,
+   "type": "analyzer_tracking",
+   "subsystem": "controller",
+   "instances": 2,
+   "majority": "fault_thrust_mild",
+   "majority_share": 0.5,
+   "labels": {
+    "fault_gain": 1,
+    "fault_thrust_mild": 1
+   }
+  },
+  {
+   "cluster": 4,
+   "type": "analyzer_tracking",
+   "subsystem": "offboard link",
+   "instances": 3,
+   "majority": "fault_latency",
+   "majority_share": 0.6666666666666666,
+   "labels": {
+    "fault_dropout": 1,
+    "fault_latency": 2
+   }
+  },
+  {
+   "cluster": 5,
+   "type": "command_delay",
+   "subsystem": "offboard link",
+   "instances": 4,
+   "majority": "fault_latency",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_latency": 4
+   }
+  },
+  {
+   "cluster": 6,
+   "type": "estimator_inconsistency",
+   "subsystem": "estimator",
+   "instances": 1,
+   "majority": "fault_dropout",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_dropout": 1
+   }
+  },
+  {
+   "cluster": 7,
+   "type": "estimator_inconsistency",
+   "subsystem": "estimator",
+   "instances": 1,
+   "majority": "fault_thrust_mild",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_thrust_mild": 1
+   }
+  },
+  {
+   "cluster": 8,
+   "type": "estimator_inconsistency",
+   "subsystem": "estimator",
+   "instances": 1,
+   "majority": "fault_thrust_mild",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_thrust_mild": 1
+   }
+  },
+  {
+   "cluster": 9,
+   "type": "estimator_inconsistency",
+   "subsystem": "host timing",
+   "instances": 3,
+   "majority": "fault_thrust_mild",
+   "majority_share": 0.6666666666666666,
+   "labels": {
+    "fault_latency": 1,
+    "fault_thrust_mild": 2
+   }
+  },
+  {
+   "cluster": 10,
+   "type": "estimator_inconsistency",
+   "subsystem": "host timing",
+   "instances": 1,
+   "majority": "nominal",
+   "majority_share": 1.0,
+   "labels": {
+    "nominal": 1
+   }
+  },
+  {
+   "cluster": 11,
+   "type": "px4_failsafe_flag",
+   "subsystem": "PX4 failsafe",
+   "instances": 2,
+   "majority": "fault_thrust_mild",
+   "majority_share": 0.5,
+   "labels": {
+    "fault_gain": 1,
+    "fault_thrust_mild": 1
+   }
+  },
+  {
+   "cluster": 12,
+   "type": "rate_oscillation",
+   "subsystem": "controller",
+   "instances": 2,
+   "majority": "fault_gain",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_gain": 2
+   }
+  },
+  {
+   "cluster": 13,
+   "type": "rate_spike",
+   "subsystem": "controller",
+   "instances": 2,
+   "majority": "fault_gain",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_gain": 2
+   }
+  },
+  {
+   "cluster": 14,
+   "type": "recorder_stall",
+   "subsystem": "host timing",
+   "instances": 2,
+   "majority": "fault_thrust_mild",
+   "majority_share": 0.5,
+   "labels": {
+    "fault_thrust": 1,
+    "fault_thrust_mild": 1
+   }
+  },
+  {
+   "cluster": 15,
+   "type": "recorder_stall",
+   "subsystem": "host timing",
+   "instances": 1,
+   "majority": "fault_thrust_mild",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_thrust_mild": 1
+   }
+  },
+  {
+   "cluster": 16,
+   "type": "setpoint_dropout",
+   "subsystem": "offboard link",
+   "instances": 4,
+   "majority": "fault_dropout",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_dropout": 4
+   }
+  },
+  {
+   "cluster": 17,
+   "type": "thrust_saturation",
+   "subsystem": "controller",
+   "instances": 4,
+   "majority": "fault_thrust",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_thrust": 4
+   }
+  },
+  {
+   "cluster": 18,
+   "type": "thrust_saturation",
+   "subsystem": "controller",
+   "instances": 4,
+   "majority": "fault_thrust_mild",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_thrust_mild": 4
+   }
+  },
+  {
+   "cluster": 19,
+   "type": "tracking_excursion",
+   "subsystem": "controller",
+   "instances": 1,
+   "majority": "fault_gain",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_gain": 1
+   }
+  },
+  {
+   "cluster": 20,
+   "type": "tracking_excursion",
+   "subsystem": "controller",
+   "instances": 1,
+   "majority": "fault_thrust_mild",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_thrust_mild": 1
+   }
+  },
+  {
+   "cluster": 21,
+   "type": "tracking_excursion",
+   "subsystem": "offboard link",
+   "instances": 1,
+   "majority": "fault_dropout",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_dropout": 1
+   }
+  },
+  {
+   "cluster": 22,
+   "type": "tracking_excursion",
+   "subsystem": "offboard link",
+   "instances": 2,
+   "majority": "fault_latency",
+   "majority_share": 1.0,
+   "labels": {
+    "fault_latency": 2
+   }
+  }
+ ],
+ "purity": 0.8958333333333334,
+ "clusters_total": 23,
+ "clusters_touching_nominal": 1,
+ "clusters_only_nominal": 1,
+ "fault_runs": 20,
+ "fault_detected": 18,
+ "fault_top1": 18,
+ "nominal_runs": 6,
+ "nominal_runs_with_tickets": 1
+}

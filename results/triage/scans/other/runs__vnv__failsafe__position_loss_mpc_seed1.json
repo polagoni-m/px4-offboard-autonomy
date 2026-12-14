@@ -1,0 +1,124 @@
+{
+ "run": "position_loss_mpc_seed1",
+ "path": "runs/vnv/failsafe/position_loss_mpc_seed1",
+ "ulog": "runs/vnv/failsafe/position_loss_mpc_seed1/px4.ulg",
+ "scenario": "position_loss",
+ "controller": "mpc",
+ "seed": 1,
+ "px4_params_extra": "",
+ "ended": "ABORTED",
+ "started": "2026-12-13T22:51:13",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario position_loss --controllers mpc --seeds 1",
+ "takeoff_px4_s": 13.824,
+ "stats": {
+  "airborne_s": 20.616,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.1152,
+  "saturation_duty": 0.0,
+  "mpc_thr_max": 1.0,
+  "saturation_intervals": 0,
+  "rate_xy_max_rad_s": 1.1694,
+  "rate_xy_p99_rad_s": 0.7584,
+  "rate_xy_rms_max_rad_s": 0.4664,
+  "lpos_max_gap_s": 0.012,
+  "cpuload_max": 0.3673,
+  "command_delay": {
+   "delay_s": 0.01,
+   "rms_best": 0.004,
+   "rms_zero": 0.0103,
+   "samples": 69
+  },
+  "setpoint_gaps": {
+   "dropout": 0,
+   "recorder_stall": 0,
+   "clock_step": 0
+  },
+  "tracking_max_error_m": 0.5867,
+  "loop_period_max_ms": 22.2065
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "FLAG",
+   "value": 0.1097,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.1053,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "OK",
+   "value": 0.0278,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 19.268,
+   "t_rel_s": 5.444,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "analyzer_tracking",
+   "subsystem": "controller",
+   "severity": "medium",
+   "t_first_bad_s": 20.712,
+   "t_rel_s": 6.888,
+   "duration_s": 8.4784,
+   "value": 0.1097,
+   "threshold": null,
+   "unit": "rmse_m",
+   "detail": "analyzer tracking: RMSE 0.110 m, max 0.587 m over MISSION",
+   "source": "analyzer"
+  },
+  {
+   "type": "node_failsafe",
+   "subsystem": "estimator",
+   "severity": "high",
+   "t_first_bad_s": 28.728,
+   "t_rel_s": 14.904,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "event",
+   "detail": "node event: MISSION -> FAILSAFE_LAND: position estimate lost",
+   "source": "ros"
+  },
+  {
+   "type": "tracking_excursion",
+   "subsystem": "controller",
+   "severity": "medium",
+   "t_first_bad_s": 28.728,
+   "t_rel_s": 14.904,
+   "duration_s": 0.0601,
+   "value": 0.5867,
+   "threshold": 0.5,
+   "unit": "m",
+   "detail": "|p - p_ref| above 0.5 m for 0.06 s in MISSION (peak 0.59 m)",
+   "source": "ros"
+  }
+ ],
+ "bytes_read": 10622894,
+ "scan_s": 0.164
+}

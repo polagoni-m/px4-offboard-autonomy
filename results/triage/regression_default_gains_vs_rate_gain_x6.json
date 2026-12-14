@@ -1,0 +1,513 @@
+{
+ "regression": {
+  "release_a": "default_gains",
+  "release_b": "rate_gain_x6",
+  "runs_a": 6,
+  "runs_b": 4,
+  "summary": {
+   "new": 5,
+   "fixed": 1,
+   "persisting": 0
+  },
+  "clusters": [
+   {
+    "ticket": "REG-001",
+    "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+    "subsystem": "controller",
+    "severity": "high",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 4,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-002",
+    "title": "Mission tracking error above 0.5 m [controller]",
+    "subsystem": "controller",
+    "severity": "high",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 1,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-003",
+    "title": "Mission tracking error above 0.5 m [controller]",
+    "subsystem": "controller",
+    "severity": "high",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 1,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-004",
+    "title": "Sustained roll/pitch rate oscillation [controller]",
+    "subsystem": "controller",
+    "severity": "medium",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 4,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-005",
+    "title": "Analyzer: mission tracking RMSE / max above limit [controller]",
+    "subsystem": "controller",
+    "severity": "medium",
+    "status": "new",
+    "runs_a": 0,
+    "runs_b": 3,
+    "problem_reports": []
+   },
+   {
+    "ticket": "REG-006",
+    "title": "Height and vertical velocity estimate disagree [host timing]",
+    "subsystem": "host timing",
+    "severity": "medium",
+    "status": "fixed",
+    "runs_a": 1,
+    "runs_b": 0,
+    "problem_reports": [
+     "PR-002"
+    ]
+   }
+  ]
+ },
+ "tickets": [
+  {
+   "id": "REG-001",
+   "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+   "type": "thrust_saturation",
+   "subsystem": "controller",
+   "severity": "high",
+   "count_events": 230,
+   "count_runs": 4,
+   "value_range": [
+    0.5427,
+    0.6444
+   ],
+   "unit": "duty",
+   "affected_runs": [
+    {
+     "run": "nominal_baseline_ff_seed1",
+     "path": "runs/triage_release_b/nominal/nominal_baseline_ff_seed1",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 60,
+     "first_bad_s": 16.92,
+     "t_rel_s": 3.3
+    },
+    {
+     "run": "nominal_baseline_ff_seed2",
+     "path": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 54,
+     "first_bad_s": 16.84,
+     "t_rel_s": 3.268
+    },
+    {
+     "run": "nominal_mpc_seed1",
+     "path": "runs/triage_release_b/nominal/nominal_mpc_seed1",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 64,
+     "first_bad_s": 17.388,
+     "t_rel_s": 4.12
+    },
+    {
+     "run": "nominal_mpc_seed2",
+     "path": "runs/triage_release_b/nominal/nominal_mpc_seed2",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 52,
+     "first_bad_s": 18.436,
+     "t_rel_s": 4.812
+    }
+   ],
+   "first_bad": {
+    "run": "nominal_baseline_ff_seed2",
+    "path": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2",
+    "t_first_bad_s": 16.84,
+    "t_rel_s": 3.268,
+    "detail": "thrust at MPC_THR_MAX=1.00 (or a motor >= 0.99) for 2.50 s; run duty 59.4 % of airborne time"
+   },
+   "repro": {
+    "run_dir": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2",
+    "ulog": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2/px4.ulg",
+    "scenario": "nominal",
+    "controller": "baseline_ff",
+    "seed": 2,
+    "px4_params_extra": "MC_ROLLRATE_P=0.9 MC_PITCHRATE_P=0.9",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario nominal --controllers baseline_ff --seeds 2 --px4-params \"MC_ROLLRATE_P=0.9 MC_PITCHRATE_P=0.9\""
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-ALT-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-002",
+   "title": "Mission tracking error above 0.5 m [controller]",
+   "type": "tracking_excursion",
+   "subsystem": "controller",
+   "severity": "high",
+   "count_events": 1,
+   "count_runs": 1,
+   "value_range": [
+    0.5973,
+    0.5973
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "nominal_baseline_ff_seed2",
+     "path": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 25.332,
+     "t_rel_s": 11.76
+    }
+   ],
+   "first_bad": {
+    "run": "nominal_baseline_ff_seed2",
+    "path": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2",
+    "t_first_bad_s": 25.332,
+    "t_rel_s": 11.76,
+    "detail": "|p - p_ref| above 0.5 m for 3.16 s in MISSION (peak 0.60 m)"
+   },
+   "repro": {
+    "run_dir": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2",
+    "ulog": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2/px4.ulg",
+    "scenario": "nominal",
+    "controller": "baseline_ff",
+    "seed": 2,
+    "px4_params_extra": "MC_ROLLRATE_P=0.9 MC_PITCHRATE_P=0.9",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario nominal --controllers baseline_ff --seeds 2 --px4-params \"MC_ROLLRATE_P=0.9 MC_PITCHRATE_P=0.9\""
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-002",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-003",
+     "matrix_verdict": "FAIL"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-003",
+   "title": "Mission tracking error above 0.5 m [controller]",
+   "type": "tracking_excursion",
+   "subsystem": "controller",
+   "severity": "high",
+   "count_events": 1,
+   "count_runs": 1,
+   "value_range": [
+    1.3854,
+    1.3854
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "nominal_mpc_seed2",
+     "path": "runs/triage_release_b/nominal/nominal_mpc_seed2",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 34.904,
+     "t_rel_s": 21.28
+    }
+   ],
+   "first_bad": {
+    "run": "nominal_mpc_seed2",
+    "path": "runs/triage_release_b/nominal/nominal_mpc_seed2",
+    "t_first_bad_s": 34.904,
+    "t_rel_s": 21.28,
+    "detail": "|p - p_ref| above 0.5 m for 7.22 s in MISSION (peak 1.39 m)"
+   },
+   "repro": {
+    "run_dir": "runs/triage_release_b/nominal/nominal_mpc_seed2",
+    "ulog": "runs/triage_release_b/nominal/nominal_mpc_seed2/px4.ulg",
+    "scenario": "nominal",
+    "controller": "mpc",
+    "seed": 2,
+    "px4_params_extra": "MC_ROLLRATE_P=0.9 MC_PITCHRATE_P=0.9",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario nominal --controllers mpc --seeds 2 --px4-params \"MC_ROLLRATE_P=0.9 MC_PITCHRATE_P=0.9\""
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-002",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-003",
+     "matrix_verdict": "FAIL"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-004",
+   "title": "Sustained roll/pitch rate oscillation [controller]",
+   "type": "rate_oscillation",
+   "subsystem": "controller",
+   "severity": "medium",
+   "count_events": 4,
+   "count_runs": 4,
+   "value_range": [
+    0.8256,
+    0.8756
+   ],
+   "unit": "rad/s",
+   "affected_runs": [
+    {
+     "run": "nominal_baseline_ff_seed1",
+     "path": "runs/triage_release_b/nominal/nominal_baseline_ff_seed1",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 17.62,
+     "t_rel_s": 4.0
+    },
+    {
+     "run": "nominal_baseline_ff_seed2",
+     "path": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 17.56,
+     "t_rel_s": 3.988
+    },
+    {
+     "run": "nominal_mpc_seed1",
+     "path": "runs/triage_release_b/nominal/nominal_mpc_seed1",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 18.024,
+     "t_rel_s": 4.756
+    },
+    {
+     "run": "nominal_mpc_seed2",
+     "path": "runs/triage_release_b/nominal/nominal_mpc_seed2",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 18.276,
+     "t_rel_s": 4.652
+    }
+   ],
+   "first_bad": {
+    "run": "nominal_baseline_ff_seed2",
+    "path": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2",
+    "t_first_bad_s": 17.56,
+    "t_rel_s": 3.988,
+    "detail": "2 s RMS of the roll/pitch rate up to 0.85 rad/s for 38.4 s"
+   },
+   "repro": {
+    "run_dir": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2",
+    "ulog": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2/px4.ulg",
+    "scenario": "nominal",
+    "controller": "baseline_ff",
+    "seed": 2,
+    "px4_params_extra": "MC_ROLLRATE_P=0.9 MC_PITCHRATE_P=0.9",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario nominal --controllers baseline_ff --seeds 2 --px4-params \"MC_ROLLRATE_P=0.9 MC_PITCHRATE_P=0.9\""
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-POS-003",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-005",
+   "title": "Analyzer: mission tracking RMSE / max above limit [controller]",
+   "type": "analyzer_tracking",
+   "subsystem": "controller",
+   "severity": "medium",
+   "count_events": 3,
+   "count_runs": 3,
+   "value_range": [
+    0.25,
+    0.5503
+   ],
+   "unit": "rmse_m",
+   "affected_runs": [
+    {
+     "run": "nominal_baseline_ff_seed1",
+     "path": "runs/triage_release_b/nominal/nominal_baseline_ff_seed1",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "baseline_ff",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 20.62,
+     "t_rel_s": 7.0
+    },
+    {
+     "run": "nominal_baseline_ff_seed2",
+     "path": "runs/triage_release_b/nominal/nominal_baseline_ff_seed2",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "baseline_ff",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 20.652,
+     "t_rel_s": 7.08
+    },
+    {
+     "run": "nominal_mpc_seed2",
+     "path": "runs/triage_release_b/nominal/nominal_mpc_seed2",
+     "release": "rate_gain_x6",
+     "scenario": "nominal",
+     "controller": "mpc",
+     "seed": 2,
+     "events": 1,
+     "first_bad_s": 25.704,
+     "t_rel_s": 12.08
+    }
+   ],
+   "first_bad": {
+    "run": "nominal_baseline_ff_seed1",
+    "path": "runs/triage_release_b/nominal/nominal_baseline_ff_seed1",
+    "t_first_bad_s": 20.62,
+    "t_rel_s": 7.0,
+    "detail": "analyzer tracking: RMSE 0.250 m, max 0.495 m over MISSION"
+   },
+   "repro": {
+    "run_dir": "runs/triage_release_b/nominal/nominal_baseline_ff_seed1",
+    "ulog": "runs/triage_release_b/nominal/nominal_baseline_ff_seed1/px4.ulg",
+    "scenario": "nominal",
+    "controller": "baseline_ff",
+    "seed": 1,
+    "px4_params_extra": "MC_ROLLRATE_P=0.9 MC_PITCHRATE_P=0.9",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario nominal --controllers baseline_ff --seeds 1 --px4-params \"MC_ROLLRATE_P=0.9 MC_PITCHRATE_P=0.9\""
+   },
+   "requirements": [
+    {
+     "id": "FC-TRK-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-TRK-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [],
+   "attribution": []
+  },
+  {
+   "id": "REG-006",
+   "title": "Height and vertical velocity estimate disagree [host timing]",
+   "type": "estimator_inconsistency",
+   "subsystem": "host timing",
+   "severity": "medium",
+   "count_events": 1,
+   "count_runs": 1,
+   "value_range": [
+    0.5254,
+    0.5254
+   ],
+   "unit": "m",
+   "affected_runs": [
+    {
+     "run": "nominal_mpc_seed1",
+     "path": "runs/vnv/nominal/nominal_mpc_seed1",
+     "release": "default_gains",
+     "scenario": "nominal",
+     "controller": "mpc",
+     "seed": 1,
+     "events": 1,
+     "first_bad_s": 34.036,
+     "t_rel_s": 19.208
+    }
+   ],
+   "first_bad": {
+    "run": "nominal_mpc_seed1",
+    "path": "runs/vnv/nominal/nominal_mpc_seed1",
+    "t_first_bad_s": 34.036,
+    "t_rel_s": 19.208,
+    "detail": "integral of vz over 1 s differs from the height change by 0.53 m; largest ULog sample gap in the window 40 ms"
+   },
+   "repro": {
+    "run_dir": "runs/vnv/nominal/nominal_mpc_seed1",
+    "ulog": "runs/vnv/nominal/nominal_mpc_seed1/px4.ulg",
+    "scenario": "nominal",
+    "controller": "mpc",
+    "seed": 1,
+    "px4_params_extra": "",
+    "command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario nominal --controllers mpc --seeds 1"
+   },
+   "requirements": [
+    {
+     "id": "FC-ALT-001",
+     "matrix_verdict": "PASS"
+    },
+    {
+     "id": "FC-ALT-002",
+     "matrix_verdict": "PASS"
+    }
+   ],
+   "problem_reports": [
+    {
+     "id": "PR-002",
+     "status": "analysed",
+     "summary": "One of three MPC nominal runs (nominal_mpc_seed1) had a mission RMS error of 0.147 m (limit 0.10 m); the other two had 0.055 m and 0.051 m."
+    }
+   ],
+   "attribution": [
+    "ULog sample gap > 4 x median period (host stall)"
+   ]
+  }
+ ]
+}

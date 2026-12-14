@@ -1,0 +1,125 @@
+{
+ "run": "fault_gain_baseline_ff_seed2",
+ "path": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2",
+ "ulog": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2/px4.ulg",
+ "scenario": "fault_gain",
+ "controller": "baseline_ff",
+ "seed": 2,
+ "px4_params_extra": "",
+ "ended": "COMPLETE",
+ "started": "2026-12-13T22:58:25",
+ "rerun_command": "ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_gain --controllers baseline_ff --seeds 2",
+ "takeoff_px4_s": 13.816,
+ "stats": {
+  "airborne_s": 41.664,
+  "estimator_resets_in_flight": 0,
+  "lpos_median_dt_s": 0.008,
+  "estimator_mismatch_max_m": 0.096,
+  "saturation_duty": 0.0,
+  "mpc_thr_max": 1.0,
+  "saturation_intervals": 0,
+  "rate_xy_max_rad_s": 0.2776,
+  "rate_xy_p99_rad_s": 0.1545,
+  "rate_xy_rms_max_rad_s": 0.1109,
+  "lpos_max_gap_s": 0.016,
+  "cpuload_max": 0.3673,
+  "command_delay": {
+   "delay_s": 0.01,
+   "rms_best": 0.0009,
+   "rms_zero": 0.005,
+   "samples": 181
+  },
+  "setpoint_gaps": {
+   "dropout": 0,
+   "recorder_stall": 0,
+   "clock_step": 1
+  },
+  "tracking_max_error_m": 0.3373,
+  "loop_period_max_ms": 22.9531
+ },
+ "analyzer": {
+  "tracking": {
+   "verdict": "OK",
+   "value": 0.1117,
+   "metric": "rmse_m"
+  },
+  "lag": {
+   "verdict": "OK",
+   "value": 0.1186,
+   "metric": "lag_s"
+  },
+  "oscillation": {
+   "verdict": "OK",
+   "value": 0.0049,
+   "metric": "hp_rms_m"
+  },
+  "saturation": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "saturation_duty"
+  },
+  "dropouts": {
+   "verdict": "OK",
+   "value": 0.0,
+   "metric": "dropout_count"
+  }
+ },
+ "events": [
+  {
+   "type": "estimator_reset",
+   "subsystem": "estimator",
+   "severity": "info",
+   "t_first_bad_s": 18.516,
+   "t_rel_s": 4.7,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "reset",
+   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "source": "ulog",
+   "counter": "quat_reset_counter"
+  },
+  {
+   "type": "px4_failsafe_flag",
+   "subsystem": "PX4 failsafe",
+   "severity": "medium",
+   "t_first_bad_s": 18.864,
+   "t_rel_s": 5.048,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "flag",
+   "detail": "failsafe_flags.battery_unhealthy set in flight; log: [failsafe] Failsafe activated",
+   "source": "ulog",
+   "flag": "battery_unhealthy"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 35.9162,
+   "t_rel_s": 22.1002,
+   "duration_s": 0.0,
+   "value": 1.1318,
+   "threshold": 0.06,
+   "unit": "s",
+   "detail": "node PX4-time stamp stepped by 1132 ms between two setpoints (time-sync re-estimate)",
+   "source": "ros"
+  },
+  {
+   "type": "clock_step",
+   "subsystem": "host timing",
+   "severity": "low",
+   "t_first_bad_s": 47.02,
+   "t_rel_s": 33.204,
+   "duration_s": 0.0,
+   "value": 1.0,
+   "threshold": 0.0,
+   "unit": "message",
+   "detail": "PX4: [timesync] time jump detected. Resetting time synchroniser.",
+   "source": "ulog"
+  }
+ ],
+ "bytes_read": 17581936,
+ "scan_s": 0.248
+}
