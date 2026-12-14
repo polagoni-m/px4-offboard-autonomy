@@ -44,7 +44,7 @@ jobs:
         run: |
           source /opt/ros/jazzy/setup.bash
           ament_uncrustify src/px4_offboard_control
-          ament_flake8 src/px4_offboard_eval src/px4_offboard_bringup
+          ament_flake8 src/px4_offboard_eval src/px4_offboard_bringup vnv tools
           ament_xmllint src/px4_offboard_control src/px4_offboard_bringup src/px4_offboard_eval src/px4_offboard_interfaces
 
       - name: Unit tests (gtest, pytest; SITL test excluded)
@@ -53,10 +53,56 @@ jobs:
           colcon test --packages-skip px4_msgs --ctest-args -LE sitl --event-handlers console_cohesion+
           colcon test-result --verbose
 
-  sitl-smoke:
-    name: Docker image + headless PX4 SITL smoke test
+  vnv-unit:
+    name: V&V unit level (gtest, coverage, analyzer, requirement tests)
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    container:
+      image: ros:jazzy
+    defaults:
+      run:
+        shell: bash
+    env:
+      OUT: results/vnv-ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends python3-vcstool python3-pip git lcov
+          pip3 install --break-system-packages pyulog
+
+      - name: Import pinned px4_msgs
+        run: vcs import --shallow src < dependencies.repos
+
+      - name: rosdep
+        run: |
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths src --ignore-src -y --rosdistro jazzy
+
+      - name: colcon build
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --cmake-args -DCMAKE_BUILD_TYPE=Release --event-handlers console_cohesion+
+
+      # unit: gtest + pytest + lint; coverage: gcov/lcov; scenario: requirement-linked
+      # pytest (SITL tests skip without runs -> NOT TESTED); analyzer: analyzer unit tests.
+      - name: V&V stages (unit, coverage, scenario, analyzer, matrix)
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source install/setup.bash
+          scripts/run_vnv.sh unit coverage scenario analyzer matrix
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vnv-unit
+          path: results/vnv-ci/
+
+  sitl-smoke:
+    name: Docker image + headless PX4 SITL smoke test + SITL V&V scenarios
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
 
@@ -83,3 +129,52 @@ jobs:
 
       - name: SITL takeoff -> hover -> land (launch_testing)
         run: docker run --rm --shm-size=512m px4-offboard-autonomy:ci smoke-test
+
+      # One seed per scenario: nominal (mpc, baseline_ff), step (mpc, baseline_ff),
+      # link loss, position loss, geofence. A requirement FAIL does not fail the job;
+      # it is a result, recorded in the matrix.
+      - name: SITL V&V scenarios (requirement tests on recorded runs)
+        run: |
+          mkdir -p vnv-sitl
+          docker run --rm --shm-size=512m -v "$PWD/vnv-sitl:/ws/vnv_out" \
+            px4-offboard-autonomy:ci vnv-sitl
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vnv-sitl
+          path: vnv-sitl/
+
+  vnv-matrix:
+    name: Traceability matrix (unit + SITL evidence)
+    needs: [vnv-unit, sitl-smoke]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Python dependencies
+        run: pip install numpy pandas pyyaml
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Build the combined matrix
+        run: |
+          ls -R artifacts | head -n 50
+          python3 -m vnv matrix \
+            --pytest artifacts/vnv-unit/pytest_results.json artifacts/vnv-sitl/pytest_results.json \
+            --gtest artifacts/vnv-unit/unit \
+            --provenance "CI run ${{ github.run_id }}: unit evidence from ros:jazzy, SITL evidence from the Docker image (1 seed per scenario)." \
+            --out vnv-matrix
+          cat vnv-matrix/traceability_matrix.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: traceability-matrix
+          path: vnv-matrix/

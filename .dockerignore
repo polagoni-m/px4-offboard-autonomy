@@ -5,3 +5,5 @@ runs/
 results/
 .git/
 src/px4_msgs/
+build_cov/
+install_cov/

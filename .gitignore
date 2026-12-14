@@ -21,3 +21,9 @@ runs/
 .vscode/
 .idea/
 *.swp
+
+# coverage build (scripts/coverage.sh) and CI-style V&V output
+build_cov/
+install_cov/
+results/vnv-ci/
+results/vnv/debriefs/

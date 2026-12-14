@@ -2,6 +2,8 @@
 #
 #   docker build -f docker/Dockerfile -t px4-offboard-autonomy .
 #   docker run --rm px4-offboard-autonomy                # headless SITL smoke test
+#   docker run --rm -v $PWD/out:/ws/vnv_out px4-offboard-autonomy vnv-sitl
+#                                                        # SITL V&V scenarios + matrix
 #   docker run --rm -it px4-offboard-autonomy bash       # shell with everything sourced
 #
 # Three stages keep the final image small: PX4 and the XRCE-DDS agent are built
@@ -86,13 +88,20 @@ RUN apt-get update && rosdep update --rosdistro ${ROS_DISTRO} \
     && rosdep install --from-paths /tmp/src --ignore-src -y --rosdistro ${ROS_DISTRO} \
          --dependency-types exec --dependency-types test \
     && apt-get install -y --no-install-recommends ros-${ROS_DISTRO}-ros-gz-sim python3-yaml \
+         python3-pip \
          libopencv-core406t64 libopencv-imgproc406t64 libopencv-video406t64 libopencv-calib3d406t64 \
          libopencv-features2d406t64 libopencv-dnn406t64 libopencv-flann406t64 \
+    && pip3 install --break-system-packages --no-cache-dir pyulog \
     && rm -rf /var/lib/apt/lists/* /tmp/src
 COPY --from=px4 /opt/px4 /opt/px4
 COPY --from=px4 /opt/xrce-agent /opt/xrce-agent
 COPY --from=ws /ws/install /ws/install
 COPY docker/entrypoint.sh /entrypoint.sh
+# V&V: requirements, requirement-linked tests, telemetry analyzer and runner script.
+COPY requirements/ /ws/requirements/
+COPY vnv/ /ws/vnv/
+COPY tools/ /ws/tools/
+COPY scripts/ /ws/scripts/
 ENV PX4_DIR=/opt/px4 \
     XRCE_AGENT=/opt/xrce-agent/bin/MicroXRCEAgent \
     PX4_SITL_REQUIRED=1 \
