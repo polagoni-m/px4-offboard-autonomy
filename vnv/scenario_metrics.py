@@ -280,8 +280,10 @@ def failsafe_metrics(run_dir: str) -> Dict[str, object]:
             out['px4_left_offboard_after_s'] = t_left - trigger
             # Two control ticks (40 ms) of tolerance for the vehicle_status
             # message to reach the node and for a setpoint already in flight.
-            late = sp[sp['recv_time_s'] > t_left + 0.040] if not sp.empty else sp
-            out['setpoints_after_px4_failsafe'] = int(len(late))
+            # No setpoints.csv data at all is missing evidence, not "0 setpoints".
+            if not sp.empty:
+                late = sp[sp['recv_time_s'] > t_left + 0.040]
+                out['setpoints_after_px4_failsafe'] = int(len(late))
     if not ev.empty:
         fs = ev[ev['event'].str.contains('-> FAILSAFE_LAND|-> PX4_FAILSAFE', regex=True)]
         if not fs.empty:

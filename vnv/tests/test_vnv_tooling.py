@@ -168,6 +168,26 @@ def test_position_loss_trigger_ignores_isolated_repeated_samples(tmp_path):
     assert f['node_reaction_delay_s'] == pytest.approx(0.5)
 
 
+def test_failsafe_setpoint_count_needs_setpoint_log(tmp_path):
+    # An empty setpoints.csv is missing evidence: the metric must be absent (the
+    # requirement test then fails on NaN), not 0 setpoints.
+    t = np.round(np.arange(0.0, 12.0, 0.02), 3)
+    state = np.where(t < 5, 'TAKEOFF', np.where(t < 8.5, 'MISSION', 'PX4_FAILSAFE'))
+    status = {'recv_time_s': t, 'state': state, 'published': (t < 8.0).astype(int),
+              'px4_ts_us': (t * 1e6).astype(int), 'geofence_breach': 0, 'px': 0.0}
+    vst = np.arange(0.0, 12.0, 0.1)
+    vs = {'recv_time_s': vst, 'nav_state': np.where(vst < 9.0, 14, 18),
+          'arming_state': 2, 'pre_flight_checks_pass': 1}
+    run = str(tmp_path / 'link_loss_mpc_seed1')
+    _write_run(run, 'link_loss', 'mpc', status, vs, {'recv_time_s': []},
+               {'recv_time_s': [9.0], 'event': ['MISSION -> PX4_FAILSAFE: PX4 left OFFBOARD']})
+    f = sm.failsafe_metrics(run)
+    assert f['px4_left_offboard_after_s'] == pytest.approx(1.0, abs=0.05)
+    assert 'setpoints_after_px4_failsafe' not in f
+    assert not vreq.check(f.get('setpoints_after_px4_failsafe', math.nan),
+                          {'op': '==', 'value': 0})
+
+
 def _records():
     return [
         {'nodeid': 'vnv/tests/test_sitl_scenarios.py::test_a', 'reqs': ['R-1'], 'sitl': True,
