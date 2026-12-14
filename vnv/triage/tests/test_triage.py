@@ -271,6 +271,21 @@ def test_purity_of_mixed_cluster():
     assert tcl.purity(c) == pytest.approx(0.75)
 
 
+def test_majority_tie_break_does_not_depend_on_hash_seed():
+    """A tied cluster must get the same majority label in every Python process."""
+    import subprocess
+    assert tcl.majority(['fault_thrust_mild', 'fault_gain']) == 'fault_gain'
+    assert tcl.majority(['b', 'a', 'b']) == 'b'
+    code = ('from vnv.triage import cluster as c; '
+            "print(c.majority(['fault_thrust_mild', 'fault_thrust', 'fault_gain', 'nominal']))")
+    seen = set()
+    for seed in range(8):
+        env = dict(os.environ, PYTHONHASHSEED=str(seed), PYTHONPATH=REPO)
+        seen.add(subprocess.run([sys.executable, '-c', code], env=env, check=True,
+                                capture_output=True, text=True).stdout.strip())
+    assert seen == {'fault_gain'}
+
+
 # --------------------------------------------------------------------------- reports
 
 def test_tickets_fields_requirements_and_problem_report_link():

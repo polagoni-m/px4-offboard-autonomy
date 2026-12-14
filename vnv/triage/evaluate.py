@@ -80,7 +80,7 @@ def evaluate(scans: List[Dict], rules: Dict, labels: Optional[Dict] = None) -> D
     ccount = []
     for n, c in enumerate(clusters):
         labs = [i['label'] for i in c['members']]
-        top = max(set(labs), key=labs.count)
+        top = tcl.majority(labs)
         ccount.append({'cluster': n, 'type': c['type'], 'subsystem': c['subsystem'],
                        'instances': len(labs), 'majority': top,
                        'majority_share': labs.count(top) / len(labs),

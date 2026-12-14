@@ -99,6 +99,12 @@ def cluster(insts: List[Dict], distance: float = 1.5) -> List[Dict]:
     return clusters
 
 
+def majority(labels: List) -> object:
+    """Most frequent label; ties go to the smallest label, so the result does not depend on
+    set iteration order (string hashing is randomized per Python process)."""
+    return max(sorted(set(labels)), key=labels.count)
+
+
 def purity(clusters: List[Dict], label_key: str = 'label') -> float:
     """Share of instances whose label equals their cluster's majority label."""
     total = hit = 0
@@ -106,7 +112,7 @@ def purity(clusters: List[Dict], label_key: str = 'label') -> float:
         labels = [i.get(label_key) for i in c['members']]
         if not labels:
             continue
-        top = max(set(labels), key=labels.count)
+        top = majority(labels)
         hit += labels.count(top)
         total += len(labels)
     return hit / total if total else math.nan

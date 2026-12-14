@@ -708,7 +708,7 @@
    "type": "recorder_stall",
    "subsystem": "host timing",
    "instances": 2,
-   "majority": "fault_thrust_mild",
+   "majority": "fault_thrust",
    "majority_share": 0.5,
    "labels": {
     "fault_thrust": 1,
