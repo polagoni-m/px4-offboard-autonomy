@@ -1,0 +1,513 @@
+# Flight-control requirements for px4-offboard-autonomy (PX4 SITL + Gazebo Harmonic).
+#
+# Each requirement is a "shall" statement with one measurable acceptance
+# criterion. Thresholds come from the design (configured PX4 gains and
+# timeouts, the node's own margins and tolerances) and were frozen before the
+# V&V scenarios in this file were flown. They are not changed to make a result
+# pass: a requirement that is not met is reported as FAIL with an explanation
+# in results/vnv/.
+#
+# Fields
+#   id            category prefix + number
+#   text          the requirement
+#   method        test (SITL scenario test on logged data) | unit (gtest/pytest) | both
+#   scenario      SITL scenario(s) that produce the evidence (scripts/run_vnv.sh flies them)
+#   controllers   controllers the requirement applies to. baseline_pos (PX4 position
+#                 loop with position-only setpoints) is a comparison baseline, not a
+#                 delivered mode, so no requirement applies to it.
+#   metric/limit  the acceptance criterion; "every run" means the worst run decides
+#   rationale     where the number comes from
+#   set_on / set_at_commit
+#                 date the threshold was written and the HEAD commit at that time
+#
+# Prior knowledge, stated so the reader can judge the thresholds: the results
+# committed at ab601c8 (README) were known when this file was written; the step
+# response, hold and timing numbers of the new scenarios were not.
+
+meta:
+  document: flight_control_requirements
+  version: 1
+  thresholds_frozen_on: '2026-12-13'
+  baseline_commit: ab601c8
+  environment: PX4 v1.16.2 SITL, gz_x500, Gazebo Harmonic (headless), ROS 2 Jazzy, WSL2
+  px4_design_values:
+    MPC_XY_P: 0.95          # 1/s, PX4 default (horizontal position P gain)
+    MPC_Z_P: 1.0            # 1/s, PX4 default (vertical position P gain)
+    COM_OF_LOSS_T: 1.0      # s, offboard-loss timeout
+    MPC_LAND_SPEED: 0.7     # m/s
+    MPC_THR_HOVER: 0.60     # x500 airframe
+  node_design_values:
+    control_rate_hz: 50.0
+    position_timeout_s: 0.5
+    geofence_margin_m: 0.5
+    geofence_lookahead_s: 1.0
+    arrival_tolerance_m: 0.5
+    setpoint_priming_s: 1.0
+    command_retry_s: 1.0
+
+requirements:
+
+  # ------------------------------------------------------------------ altitude
+  - id: FC-ALT-001
+    category: Altitude hold and step response
+    text: >-
+      While holding a commanded altitude in OFFBOARD, the system shall keep the
+      mean absolute altitude error at or below 0.10 m.
+    method: test
+    scenario: [step]
+    controllers: [mpc, baseline_ff]
+    metric: alt_hold_ss_error_m
+    limit: {op: '<=', value: 0.10, unit: m}
+    acceptance: >-
+      mean |z - z_ref| over the last 3.0 s before each reference step and before
+      the end of the hover; worst window of every run.
+    rationale: >-
+      0.10 m is one fifth of the 0.5 m arrival tolerance and geofence margin the
+      mission planner relies on, so a hold error of this size never consumes a
+      meaningful part of those margins.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-ALT-002
+    category: Altitude hold and step response
+    text: >-
+      For a 1.0 m upward altitude step (not previewed), the 10-90 % rise time
+      shall be at most 2.65 s.
+    method: test
+    scenario: [step]
+    controllers: [mpc, baseline_ff]
+    metric: alt_step_rise_time_s
+    limit: {op: '<=', value: 2.65, unit: s}
+    acceptance: time from the 10 % to the 90 % crossing of the commanded step; every run.
+    rationale: >-
+      PX4's vertical position loop is designed as a first-order loop with gain
+      MPC_Z_P = 1.0 1/s, whose 10-90 % rise time is ln(9)/1.0 = 2.20 s. The
+      closed loop shall be no more than 20 % slower than that design.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-ALT-003
+    category: Altitude hold and step response
+    text: For the 1.0 m altitude step, the overshoot shall be at most 10 % of the step.
+    method: test
+    scenario: [step]
+    controllers: [mpc, baseline_ff]
+    metric: alt_step_overshoot_pct
+    limit: {op: '<=', value: 10.0, unit: '%'}
+    acceptance: max excursion beyond the commanded value until the next step, in % of the step; every run.
+    rationale: >-
+      The first-order design has no overshoot; 10 % (0.1 m) allows for the
+      inner loops and stays inside the 0.5 m margins.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  # ------------------------------------------------------------------ position
+  - id: FC-POS-001
+    category: Position hold and step response
+    text: >-
+      While holding a commanded position in OFFBOARD, the system shall keep the
+      mean horizontal position error at or below 0.10 m.
+    method: test
+    scenario: [step]
+    controllers: [mpc, baseline_ff]
+    metric: pos_hold_ss_error_m
+    limit: {op: '<=', value: 0.10, unit: m}
+    acceptance: >-
+      mean |p_xy - p_ref,xy| over the last 3.0 s before each reference step and
+      before the end of the hover; worst window of every run.
+    rationale: Same derivation as FC-ALT-001 (one fifth of the 0.5 m margins).
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-POS-002
+    category: Position hold and step response
+    text: >-
+      For a 2.0 m horizontal position step (not previewed), the 10-90 % rise
+      time shall be at most 2.80 s.
+    method: test
+    scenario: [step]
+    controllers: [mpc, baseline_ff]
+    metric: pos_step_rise_time_s
+    limit: {op: '<=', value: 2.80, unit: s}
+    acceptance: time from the 10 % to the 90 % crossing of the commanded step along x; every run.
+    rationale: >-
+      First-order design with MPC_XY_P = 0.95 1/s gives ln(9)/0.95 = 2.31 s;
+      +20 % allowance = 2.77 s, rounded to 2.80 s.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-POS-003
+    category: Position hold and step response
+    text: For the 2.0 m horizontal step, the overshoot shall be at most 10 % of the step.
+    method: test
+    scenario: [step]
+    controllers: [mpc, baseline_ff]
+    metric: pos_step_overshoot_pct
+    limit: {op: '<=', value: 10.0, unit: '%'}
+    acceptance: max excursion beyond the commanded value until the end of the hover, in % of the step; every run.
+    rationale: As FC-ALT-003 (0.2 m on a 2 m step, inside the 0.5 m margins).
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  # ------------------------------------------------------------------ tracking
+  - id: FC-TRK-001
+    category: Trajectory tracking
+    text: >-
+      While flying the minimum-snap waypoint mission, the RMS position tracking
+      error shall be at most 0.25 m.
+    method: test
+    scenario: [nominal]
+    controllers: [mpc, baseline_ff]
+    metric: mission_rmse_m
+    limit: {op: '<=', value: 0.25, unit: m}
+    acceptance: RMS of |p - p_ref| over the MISSION phase; every run.
+    rationale: Half of the 0.5 m geofence margin used when the mission is validated.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-TRK-002
+    category: Trajectory tracking
+    text: >-
+      While flying the waypoint mission, the maximum position tracking error
+      shall be at most 0.50 m.
+    method: test
+    scenario: [nominal]
+    controllers: [mpc, baseline_ff]
+    metric: mission_max_error_m
+    limit: {op: '<=', value: 0.50, unit: m}
+    acceptance: max of |p - p_ref| over the MISSION phase; every run.
+    rationale: >-
+      The planner keeps the path 0.5 m inside the fence and declares arrival at
+      0.5 m; a larger error would use up that margin.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-TRK-003
+    category: Trajectory tracking
+    text: With the MPC selected, the RMS mission tracking error shall be at most 0.10 m.
+    method: test
+    scenario: [nominal]
+    controllers: [mpc]
+    metric: mission_rmse_m
+    limit: {op: '<=', value: 0.10, unit: m}
+    acceptance: RMS of |p - p_ref| over the MISSION phase; every MPC run.
+    rationale: >-
+      The MPC exists to give decimetre-class tracking on top of PX4's velocity
+      loop. Known at the time: the ab601c8 results (0.054 m).
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-TRK-004
+    category: Trajectory tracking
+    text: >-
+      During TAKEOFF, the RMS error to the takeoff reference trajectory shall
+      be at most 0.50 m.
+    method: test
+    scenario: [nominal]
+    controllers: [mpc, baseline_ff]
+    metric: takeoff_rmse_m
+    limit: {op: '<=', value: 0.50, unit: m}
+    acceptance: RMS of |p - p_ref| over the TAKEOFF phase; every run.
+    rationale: >-
+      The takeoff is a planned trajectory like the mission and the same 0.5 m
+      arrival tolerance applies. Known at the time: ab601c8 reports takeoff RMSE
+      of 0.70 m (baseline_ff) and 1.09 m (mpc), so this is expected to FAIL;
+      it is kept because it is what the design intends (see README next steps).
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-TRK-005
+    category: Trajectory tracking
+    text: >-
+      The trajectory generator shall pass through every waypoint, start and end
+      at rest, and keep velocity and acceleration within the configured limits.
+    method: unit
+    acceptance: gtest suites on the trajectory generator pass.
+    rationale: The tracking requirements above assume a feasible reference.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  # ------------------------------------------------------------------ timing
+  - id: FC-TIM-001
+    category: Setpoint stream timing
+    text: >-
+      While the node commands the vehicle, it shall stream trajectory setpoints
+      at 50 Hz with a mean rate within 49-51 Hz.
+    method: test
+    scenario: [nominal, step]
+    controllers: [mpc, baseline_ff]
+    metric: setpoint_mean_rate_hz
+    limit: {op: 'between', value: [49.0, 51.0], unit: Hz}
+    acceptance: mean receive rate of /fmu/in/trajectory_setpoint from TAKEOFF entry to LANDING entry; every run.
+    rationale: ±2 % of the configured 50 Hz control rate.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-TIM-002
+    category: Setpoint stream timing
+    text: The standard deviation of the setpoint period (jitter) shall be at most 2.0 ms.
+    method: test
+    scenario: [nominal, step]
+    controllers: [mpc, baseline_ff]
+    metric: setpoint_std_period_ms
+    limit: {op: '<=', value: 2.0, unit: ms}
+    acceptance: std of setpoint inter-arrival times over the same window; every run.
+    rationale: 10 % of the 20 ms period.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-TIM-003
+    category: Setpoint stream timing
+    text: The largest gap between two setpoints shall be at most 100 ms.
+    method: test
+    scenario: [nominal, step]
+    controllers: [mpc, baseline_ff]
+    metric: setpoint_max_period_ms
+    limit: {op: '<=', value: 100.0, unit: ms}
+    acceptance: max setpoint inter-arrival time over the same window; every run.
+    rationale: >-
+      Five missed periods. Leaves a factor of 10 to PX4's 1 s offboard-loss
+      timeout (COM_OF_LOSS_T) and of 5 to its 2 Hz minimum stream rate.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  # ------------------------------------------------------------------ MPC
+  - id: FC-MPC-001
+    category: MPC solver
+    text: The MPC solve time (three axis QPs per tick) shall have a 99th percentile of at most 5.0 ms.
+    method: test
+    scenario: [nominal, step]
+    controllers: [mpc]
+    metric: mpc_solve_p99_ms
+    limit: {op: '<=', value: 5.0, unit: ms}
+    acceptance: p99 of solve_time_ms over TAKEOFF and MISSION ticks; every MPC run.
+    rationale: 25 % of the 20 ms control period, leaving the rest for the executor and DDS.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-MPC-002
+    category: MPC solver
+    text: >-
+      The MPC shall return a solved QP on at least 99.9 % of control ticks, and
+      shall fall back to a bounded command when the QP cannot be solved.
+    method: both
+    scenario: [nominal, step]
+    controllers: [mpc]
+    metric: mpc_solved_fraction
+    limit: {op: '>=', value: 0.999, unit: fraction}
+    acceptance: solver_ok fraction over TAKEOFF and MISSION ticks (every MPC run) and the fallback gtest.
+    rationale: One unsolved tick in 1000 (20 s at 50 Hz) is acceptable only because a safe fallback exists.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-MPC-003
+    category: MPC solver
+    text: >-
+      MPC velocity commands shall respect |u| <= v_max and the rate limit
+      |u - v| <= tau * a_max on every axis.
+    method: unit
+    acceptance: gtest on input and acceleration constraints under saturation.
+    rationale: These bounds are what keep the commanded velocity inside PX4's limits.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  # ------------------------------------------------------------------ failsafes
+  - id: FC-FS-001
+    category: Failsafes
+    text: >-
+      On loss of the offboard setpoint stream (data link), PX4 shall be in
+      AUTO_LAND within 1.5 s of the last setpoint.
+    method: test
+    scenario: [link_loss]
+    controllers: [mpc]
+    metric: px4_mode_change_delay_s
+    limit: {op: '<=', value: 1.5, unit: s}
+    acceptance: time from the first unpublished tick to the first nav_state = AUTO_LAND.
+    rationale: COM_OF_LOSS_T = 1.0 s plus 0.5 s for detection and DDS transport.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-FS-002
+    category: Failsafes
+    text: >-
+      When the local position estimate is lost or stale for more than 0.5 s in
+      flight, the node shall enter FAILSAFE_LAND and command a landing within
+      1.0 s of the loss.
+    method: both
+    scenario: [position_loss]
+    controllers: [mpc]
+    metric: node_reaction_delay_s
+    limit: {op: '<=', value: 1.0, unit: s}
+    acceptance: time from the last accepted position sample to the FAILSAFE_LAND event; plus the gtest suites.
+    rationale: 0.5 s staleness limit (position_timeout_s) plus 0.5 s allowance.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-FS-003
+    category: Failsafes
+    text: >-
+      On a predicted or actual geofence breach, the node shall command a landing
+      so that the vehicle never goes more than 0.5 m beyond the fence.
+    method: both
+    scenario: [geofence]
+    controllers: [mpc]
+    metric: geofence_excursion_m
+    limit: {op: '<=', value: 0.5, unit: m}
+    acceptance: max distance beyond the fence wall (x_max = 9 m) in the geofence scenario; plus gtests.
+    rationale: >-
+      Equal to the 0.5 m geofence margin; the 1 s velocity look-ahead is sized
+      so that braking from mission speed stays inside it.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-FS-004
+    category: Failsafes
+    text: >-
+      After any in-flight failsafe, the vehicle shall be landed and disarmed
+      within 20 s of the triggering fault.
+    method: test
+    scenario: [link_loss, position_loss, geofence]
+    controllers: [mpc]
+    metric: landed_disarmed_after_s
+    limit: {op: '<=', value: 20.0, unit: s}
+    acceptance: time from the fault to arming_state = DISARMED in vehicle_status; every failsafe run.
+    rationale: >-
+      Mission altitude is at most 5 m; at MPC_LAND_SPEED = 0.7 m/s that is
+      about 7 s of descent, plus the land detector and auto-disarm delays;
+      20 s leaves a factor of about 2.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-FS-005
+    category: Failsafes
+    text: >-
+      When PX4 leaves OFFBOARD on its own (failsafe or pilot), the node shall
+      stop streaming setpoints and stop commanding in the same control tick.
+    method: both
+    scenario: [link_loss]
+    controllers: [mpc]
+    metric: setpoints_after_px4_failsafe
+    limit: {op: '==', value: 0, unit: count}
+    acceptance: no published setpoint after the PX4_FAILSAFE transition in the link-loss run; plus the gtest.
+    rationale: The node must never fight PX4's own failsafe.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  # ------------------------------------------------------------------ modes
+  - id: FC-MODE-001
+    category: Mode transitions
+    text: >-
+      The node shall request OFFBOARD only after it has streamed setpoints for
+      at least 1.0 s.
+    method: both
+    scenario: [nominal, step]
+    controllers: [mpc, baseline_ff]
+    metric: setpoint_priming_s
+    limit: {op: '>=', value: 1.0, unit: s}
+    acceptance: time from the first setpoint to the first OFFBOARD nav_state; every run; plus gtest.
+    rationale: PX4 rejects OFFBOARD without an active stream; the node primes it for setpoint_priming_s = 1.0 s.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-MODE-002
+    category: Mode transitions
+    text: The node shall command arming only after PX4 reports OFFBOARD.
+    method: both
+    scenario: [nominal, step]
+    controllers: [mpc, baseline_ff]
+    metric: armed_outside_offboard_samples
+    limit: {op: '==', value: 0, unit: count}
+    acceptance: >-
+      no vehicle_status sample before TAKEOFF is armed while not in OFFBOARD;
+      every run; plus gtest.
+    rationale: Arming in any other mode would hand the vehicle to a mode the node does not control.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-MODE-003
+    category: Mode transitions
+    text: >-
+      A nominal run shall pass through PREFLIGHT, OFFBOARD_REQUEST, ARMING,
+      TAKEOFF, (MISSION,) LANDING and end in COMPLETE without entering any
+      failsafe state.
+    method: both
+    scenario: [nominal, step]
+    controllers: [mpc, baseline_ff]
+    metric: nominal_sequence_ok
+    limit: {op: '==', value: 1, unit: bool}
+    acceptance: state sequence of every nominal and step run; plus gtest.
+    rationale: Mission success criterion.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-MODE-004
+    category: Mode transitions
+    text: >-
+      Mode, arm, land and disarm commands shall be re-sent at 1 s intervals
+      until the vehicle state confirms them.
+    method: unit
+    acceptance: gtests on command retries.
+    rationale: PX4's command reader is best effort, so delivery is not guaranteed.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-MODE-005
+    category: Mode transitions
+    text: >-
+      Every phase shall have a deadline: a timeout on the ground shall abort
+      (disarming if armed), a timeout in the air shall land, and an unexpected
+      disarm in flight shall abort.
+    method: unit
+    acceptance: gtests on phase timeouts and unexpected disarm.
+    rationale: No state may wait forever.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  # ------------------------------------------------------------------ startup
+  - id: FC-START-001
+    category: Startup checks
+    text: The node shall reject invalid parameters at configure time and stay unconfigured.
+    method: unit
+    acceptance: node-level gtest drives configure() with invalid parameters.
+    rationale: A bad parameter must be caught before anything is armed.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-START-002
+    category: Startup checks
+    text: >-
+      The node shall reject at configure time a mission whose planned trajectory
+      leaves the geofence (shrunk by its margin) or passes closer to an obstacle
+      than the configured clearance.
+    method: unit
+    acceptance: geofence validation gtests and the node-level configure gtest.
+    rationale: Mission validation before arming is the main obstacle protection (there is no avoidance).
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  - id: FC-START-003
+    category: Startup checks
+    text: >-
+      The node shall not request OFFBOARD before PX4 reports its preflight
+      checks passed and a valid local position.
+    method: both
+    scenario: [nominal, step]
+    controllers: [mpc, baseline_ff]
+    metric: offboard_before_preflight_samples
+    limit: {op: '==', value: 0, unit: count}
+    acceptance: no OFFBOARD vehicle_status sample before pre_flight_checks_pass; every run; plus gtests.
+    rationale: PX4 arming checks are the vehicle-level gate; the node must not bypass them.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
+
+  # ------------------------------------------------------------------ interfaces
+  - id: FC-IF-001
+    category: Interfaces
+    text: >-
+      All ENU/NED conversions at the px4_msgs boundary shall map (x, y, z)_NED =
+      (y, x, -z)_ENU and yaw_NED = pi/2 - yaw_ENU.
+    method: unit
+    acceptance: frame conversion gtests.
+    rationale: A frame error would invert an axis of every setpoint.
+    set_on: '2026-12-13'
+    set_at_commit: ab601c8
