@@ -415,7 +415,7 @@ python3 -m vnv.triage report results/triage/scans/eval results/triage/scans/othe
 python3 -m vnv.triage evaluate results/triage/scans/eval --out results/triage
 python3 -m vnv.triage regress --a default_gains results/triage/scans/eval/runs__vnv__nominal__*.json \
     --b rate_gain_x6 results/triage/scans/release_b --out results/triage
-python3 -m pytest vnv/triage/tests -q        # 22 unit tests, no SITL data needed
+python3 -m pytest vnv/triage/tests -q        # 24 unit tests, no SITL data needed
 ```
 
 **Detectors** (all rules and thresholds in [`rules.yaml`](vnv/triage/rules.yaml), each with its source). Every event gets a first-bad timestamp on the PX4 ULog clock and relative to the node's TAKEOFF entry, a duration, a severity and a suspected subsystem. Medium and high events become tickets.
@@ -452,14 +452,14 @@ Precedence inside a run: if a command delay or a real dropout is present, the ru
 - **False tickets on nominal runs: 1 of 6 runs** (nominal_mpc_seed1). Its height and vertical-velocity estimates disagree by 0.53 m in one 1 s window, during a 40 ms PX4 SITL stall. The ticket blames host timing and links PR-002, the problem report for that run. It is 1 of 23 clusters in the evaluation set.
 - **Clustering purity 90 %** (share of instances whose fault label is their cluster's majority). Severe and mild thrust limits land in separate clusters. The mixed clusters are analyzer tracking flags, host-timing tickets (estimator mismatch during SITL stalls, recorder stalls) and a battery failsafe flag. These show up under several faults.
 - **Misses:** the gain fault with baseline_ff (2 runs). Its roll/pitch rate stays at 0.28 rad/s peak and the analyzer does not flag it either. One of those two runs is ticketed only for an SITL battery failsafe flag (`battery_unhealthy`), which is a real event in that log but not the injected fault.
-- The command-delay detector finds 0.30-0.31 s on all 4 latency runs (0.00-0.01 s on every other evaluation run), including the 2 MPC runs the analyzer's lag check missed. The recorder-stall rule separates the 3 analyzer dropout false positives (PR-003) from real dropouts. That rule follows PR-003's own next step and was designed after those runs were known, so it is not an independent test.
+- The command-delay detector finds 0.30-0.31 s on all 4 latency runs (-0.02 to 0.01 s on every other evaluation run), including the 2 MPC runs the analyzer's lag check missed. The recorder-stall rule separates the 3 analyzer dropout false positives (PR-003) from real dropouts. That rule follows PR-003's own next step and was designed after those runs were known, so it is not an independent test.
 - PR-004 is **not** reproduced by the scan. In the Docker step run, no EKF2 reset happens while airborne (the counters change only before takeoff, as in every run). The worst 1 s height / velocity mismatch is 0.20 m, under the 0.27 m threshold.
 
 **Triage report** over the 40 committed runs (V&V, fault, step, failsafe and Docker-check runs): 79 anomaly instances in **31 tickets** ([`triage_report.md`](results/triage/triage_report.md), [json](results/triage/triage_report.json)). Three tickets link a problem report: two recorder-stall tickets link PR-003 and one host-timing ticket links PR-002.
 
 **Regression summary.** Release A is the 6 nominal V&V runs. Release B is 4 nominal runs of the same build (00997de) with a deliberately injected regression: PX4 roll/pitch rate-loop P gain 0.15 → 0.9 (mpc and baseline_ff, seeds 1–2). The raw logs were deleted after scanning; the scan records are kept. Result: **5 new, 1 fixed, 0 persisting** clusters ([`regression_default_gains_vs_rate_gain_x6.md`](results/triage/regression_default_gains_vs_rate_gain_x6.md)). The new clusters are thrust / motor saturation in 4/4 runs (54–64 % of airborne time), sustained rate oscillation in 4/4 (2 s RMS 0.83–0.88 rad/s; nominal 0.06–0.16), the analyzer tracking flag in 3/4, and tracking excursions above 0.5 m in 2/4. The "fixed" cluster is the PR-002 host-timing ticket, which simply did not recur in 4 runs. The same comparison between controllers on the evaluation set, baseline_ff → mpc, gives 8 new, 9 fixed and 6 persisting ([`regression_baseline_ff_vs_mpc.md`](results/triage/regression_baseline_ff_vs_mpc.md)).
 
-**Runtime:** 56 runs, 0.926 GB of ULog + CSV, scanned in 12.9 s in one process, about 260 runs per minute ([`runtime.md`](results/triage/runtime.md)). pyulog parses only the 10 topics the detectors need.
+**Runtime:** 56 runs, 0.926 GB of ULog + CSV, scanned in 12.9 s in one process, about 261 runs per minute ([`runtime.md`](results/triage/runtime.md)). pyulog parses only the 10 topics the detectors need.
 
 **Limits.**
 - PX4 SITL + Gazebo only.
@@ -467,7 +467,8 @@ Precedence inside a run: if a command delay or a real dropout is present, the ru
 - Detectors are rule-based with documented thresholds; there is no learning.
 - Suspected-subsystem attribution is a heuristic: it uses event type, flag name and the precedence rules above, not a root-cause analysis. Two faults map to "controller", so a top-1 hit does not mean the specific cause was identified.
 - Position-loss and link-loss faults are injected at the node, as in the V&V scenarios.
-- Release B is a parameter change on the same build, not a code change.
+- Release B is a parameter change on the same build, not a code change. Its rate gain (0.9) was chosen on a seed-99 development run (`runs/triage_dev`) that was also part of the calibration set, so its new clusters were expected rather than discovered.
+- A detector skips a check when its input is missing (no ULog, no airborne interval, too few command samples, analyzer off). Such runs are listed as having missing inputs in `eval.md` and in the triage report header instead of being read as clean; none of the 26 evaluation runs or 40 report runs has one.
 - CAN, LIN and automotive Ethernet are not part of this project. The transport here is uXRCE-DDS over localhost UDP.
 
 ## Limitations
