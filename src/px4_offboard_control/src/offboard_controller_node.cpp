@@ -133,6 +133,17 @@ void OffboardControllerNode::declareParameters()
 
   declare_parameter("fault.stop_stream_after_s", -1.0);
   declare_parameter("fault.drop_position_after_s", -1.0);
+
+  // V&V test inputs; all off by default.
+  // Reference steps during the takeoff hover: times relative to the end of the
+  // takeoff trajectory, offsets (x, y, z triples, ENU) relative to the takeoff target.
+  declare_parameter("step.times_s", std::vector<double>{});
+  declare_parameter("step.offsets", std::vector<double>{});
+  // Fixed delay on the published tracking setpoints (added latency).
+  declare_parameter("fault.command_delay_s", 0.0);
+  // Periodic setpoint dropouts after MISSION starts: the last duration_s of every period_s.
+  declare_parameter("fault.setpoint_dropout_period_s", -1.0);
+  declare_parameter("fault.setpoint_dropout_duration_s", 0.0);
 }
 
 bool OffboardControllerNode::loadParameters(std::string & error)
@@ -228,6 +239,28 @@ bool OffboardControllerNode::loadParameters(std::string & error)
 
   fault_stop_stream_after_s_ = get_parameter("fault.stop_stream_after_s").as_double();
   fault_drop_position_after_s_ = get_parameter("fault.drop_position_after_s").as_double();
+
+  try {
+    reference_steps_ = ReferenceSteps::fromFlat(
+      get_parameter("step.times_s").as_double_array(),
+      get_parameter("step.offsets").as_double_array());
+  } catch (const std::invalid_argument & e) {
+    error = e.what();
+    return false;
+  }
+  if (!reference_steps_.empty() && !(reference_steps_.lastTime() < hover_s_)) {
+    error = "step.times_s must lie inside the takeoff hover (takeoff.hover_s)";
+    return false;
+  }
+  const double delay_s = get_parameter("fault.command_delay_s").as_double();
+  if (!(delay_s >= 0.0)) {
+    error = "fault.command_delay_s must be >= 0";
+    return false;
+  }
+  fault_delay_ticks_ = static_cast<std::size_t>(std::lround(delay_s * control_rate_hz_));
+  setpoint_delay_ = DelayLine<TrajectorySetpoint>(fault_delay_ticks_);
+  fault_dropout_.period_s = get_parameter("fault.setpoint_dropout_period_s").as_double();
+  fault_dropout_.duration_s = get_parameter("fault.setpoint_dropout_duration_s").as_double();
   return true;
 }
 
@@ -289,6 +322,8 @@ OffboardControllerNode::CallbackReturn OffboardControllerNode::on_activate(
   sm_->start(steadyNow());
   last_tick_ = -1.0;
   mission_start_ = -1.0;
+  last_step_index_ = -1;
+  setpoint_delay_.clear();
   hold_position_.reset();
   last_source_ = SetpointSource::kNone;
   const auto period = std::chrono::duration<double>(1.0 / control_rate_hz_);
@@ -473,6 +508,22 @@ void OffboardControllerNode::publishCommand(uint16_t command, float param1, floa
   command_pub_->publish(msg);
 }
 
+Eigen::Vector3d OffboardControllerNode::referenceOffset(bool takeoff_phase, double traj_t) const
+{
+  if (!takeoff_phase || reference_steps_.empty()) {
+    return Eigen::Vector3d::Zero();
+  }
+  return reference_steps_.offsetAt(traj_t - active_trajectory_.duration());
+}
+
+void OffboardControllerNode::publishEvent(const std::string & text)
+{
+  RCLCPP_INFO(get_logger(), "%s", text.c_str());
+  std_msgs::msg::String ev;
+  ev.data = text;
+  event_pub_->publish(ev);
+}
+
 void OffboardControllerNode::publishSetpoint(
   const SetpointSource source, const TrajectorySample * ref,
   const Eigen::Vector3d & velocity_command, bool velocity_mode)
@@ -505,6 +556,14 @@ void OffboardControllerNode::publishSetpoint(
     }
     sp.yaw = hold_yaw_ned_;
   }
+  const bool tracking = source == SetpointSource::kTakeoff || source == SetpointSource::kMission;
+  if (fault_delay_ticks_ > 0 && tracking) {
+    // Fault injection: publish the setpoint computed fault_delay_ticks_ ticks ago.
+    sp = setpoint_delay_.push(sp);
+    sp.timestamp = mode.timestamp;
+  } else {
+    setpoint_delay_.clear();
+  }
   setpoint_pub_->publish(sp);
 }
 
@@ -524,6 +583,7 @@ void OffboardControllerNode::controlStep()
   if (tracking) {
     traj_t = now - trajectory_start_;
     ref = active_trajectory_.sample(traj_t);
+    ref.position += referenceOffset(state_before == MissionState::kTakeoff, traj_t);
   }
 
   StateMachineInputs in;
@@ -540,10 +600,7 @@ void OffboardControllerNode::controlStep()
   if (out.transitioned) {
     std::ostringstream os;
     os << toString(state_before) << " -> " << toString(out.state) << ": " << out.reason;
-    RCLCPP_INFO(get_logger(), "%s", os.str().c_str());
-    std_msgs::msg::String ev;
-    ev.data = os.str();
-    event_pub_->publish(ev);
+    publishEvent(os.str());
   }
 
   std::string error;
@@ -577,9 +634,22 @@ void OffboardControllerNode::controlStep()
   }
   const bool now_tracking = out.source == SetpointSource::kTakeoff ||
     out.source == SetpointSource::kMission;
+  Eigen::Vector3d step_offset = Eigen::Vector3d::Zero();
   if (now_tracking) {
     traj_t = now - trajectory_start_;
     ref = active_trajectory_.sample(traj_t);
+    step_offset = referenceOffset(out.source == SetpointSource::kTakeoff, traj_t);
+    ref.position += step_offset;
+    if (out.source == SetpointSource::kTakeoff && !reference_steps_.empty()) {
+      const int idx = reference_steps_.indexAt(traj_t - active_trajectory_.duration());
+      if (idx != last_step_index_ && idx >= 0) {
+        std::ostringstream os;
+        os << "reference step " << idx + 1 << ": offset (" << step_offset.x() << ", " <<
+          step_offset.y() << ", " << step_offset.z() << ") m";
+        publishEvent(os.str());
+      }
+      last_step_index_ = idx;
+    }
   }
 
   // PX4 commands.
@@ -603,6 +673,13 @@ void OffboardControllerNode::controlStep()
     RCLCPP_WARN(get_logger(), "FAULT INJECTION: setpoint stream stopped (simulated link loss)");
     stream_stopped_logged_ = true;
   }
+  const bool dropout = mission_start_ >= 0.0 && fault_dropout_.active(now - mission_start_);
+  if (dropout && !dropout_logged_) {
+    RCLCPP_WARN(get_logger(), "FAULT INJECTION: periodic setpoint dropouts (%.2f s every %.2f s)",
+      fault_dropout_.duration_s, fault_dropout_.period_s);
+    dropout_logged_ = true;
+  }
+  const bool suppress = stream_stopped || dropout;
   Eigen::Vector3d command_velocity = now_tracking ? ref.velocity : Eigen::Vector3d::Zero();
   MpcResult mpc_result;
   bool published = false;
@@ -613,7 +690,7 @@ void OffboardControllerNode::controlStep()
         hold_yaw_ned_ = heading_ned_;
       }
     }
-    if (!stream_stopped) {
+    if (!suppress) {
       publishSetpoint(out.source, nullptr, Eigen::Vector3d::Zero(), false);
       published = true;
     }
@@ -623,7 +700,8 @@ void OffboardControllerNode::controlStep()
       MpcReference mref;
       for (int k = 0; k <= mpc_config_.horizon; ++k) {
         const auto s = active_trajectory_.sample(traj_t + k * mpc_config_.dt);
-        mref.position.push_back(s.position);
+        // A reference step is not previewed: the active offset applies to the whole horizon.
+        mref.position.push_back(s.position + step_offset);
         mref.velocity.push_back(s.velocity);
         mref.acceleration.push_back(s.acceleration);
       }
@@ -631,7 +709,7 @@ void OffboardControllerNode::controlStep()
       command_velocity = mpc_result.velocity_command;
       last_velocity_command_ = command_velocity;
     }
-    if (!stream_stopped) {
+    if (!suppress) {
       publishSetpoint(out.source, &ref, command_velocity, use_mpc);
       published = true;
     }

@@ -341,3 +341,42 @@ TEST(StateMachine, StateNamesAreUnique)
   EXPECT_STREQ(px4_offboard_control::toString(MissionState::kFailsafeLand), "FAILSAFE_LAND");
   EXPECT_STREQ(px4_offboard_control::toString(MissionState::kPx4Failsafe), "PX4_FAILSAFE");
 }
+
+TEST(StateMachine, WaitsForPreflightChecksBeforeRequestingOffboard)
+{
+  SmHarness h;
+  h.in.vehicle.preflight_checks_pass = false;
+  for (int i = 0; i < 100; ++i) {
+    const auto out = h.step();
+    EXPECT_FALSE(out.request_offboard);
+    EXPECT_FALSE(out.request_arm);
+  }
+  EXPECT_EQ(h.sm.state(), MissionState::kPreflight);
+  h.in.vehicle.preflight_checks_pass = true;
+  h.step();
+  EXPECT_EQ(h.sm.state(), MissionState::kOffboardRequest);
+}
+
+TEST(StateMachine, ArmIsNeverRequestedBeforePx4ConfirmsOffboard)
+{
+  SmHarness h;
+  // PX4 never switches to OFFBOARD: the node must not arm, and gives up.
+  bool armed_requested = false;
+  while (h.sm.state() != MissionState::kAborted && h.in.now_s < 20.0) {
+    armed_requested |= h.step().request_arm;
+  }
+  EXPECT_FALSE(armed_requested);
+  EXPECT_EQ(h.sm.state(), MissionState::kAborted);
+}
+
+TEST(StateMachine, LeavingOffboardWhileArmingAborts)
+{
+  SmHarness h;
+  ASSERT_TRUE(h.runUntil(MissionState::kOffboardRequest, 1.0));
+  h.in.vehicle.offboard = true;
+  ASSERT_TRUE(h.runUntil(MissionState::kArming, 2.0));
+  h.in.vehicle.offboard = false;
+  const auto out = h.step();
+  EXPECT_EQ(h.sm.state(), MissionState::kAborted);
+  EXPECT_FALSE(out.request_arm);
+}

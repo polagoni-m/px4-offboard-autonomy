@@ -12,6 +12,13 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
+# gcov instrumentation for the structural-coverage report (scripts/coverage.sh).
+option(PX4_OFFBOARD_COVERAGE "Build with gcov line/branch coverage instrumentation" OFF)
+if(PX4_OFFBOARD_COVERAGE)
+  add_compile_options(--coverage -O0 -g)
+  add_link_options(--coverage)
+endif()
+
 find_package(ament_cmake REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(osqp REQUIRED)
@@ -72,10 +79,14 @@ install(TARGETS offboard_controller DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
-  foreach(t trajectory mpc state_machine geofence frames)
+  foreach(t trajectory mpc state_machine geofence frames test_inputs)
     ament_add_gtest(test_${t} test/test_${t}.cpp)
     target_link_libraries(test_${t} px4_offboard_core)
   endforeach()
+
+  # Node-level test: lifecycle configure() with valid and invalid parameters.
+  ament_add_gtest(test_node_configure test/test_node_configure.cpp)
+  target_link_libraries(test_node_configure offboard_controller_component)
 
   # Lint subset: ROS 2 code style (uncrustify) and package.xml schema.
   find_package(ament_cmake_uncrustify REQUIRED)

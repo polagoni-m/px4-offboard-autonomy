@@ -39,6 +39,7 @@
 #include "px4_offboard_control/geofence.hpp"
 #include "px4_offboard_control/mission_state_machine.hpp"
 #include "px4_offboard_control/mpc.hpp"
+#include "px4_offboard_control/test_inputs.hpp"
 #include "px4_offboard_control/trajectory.hpp"
 
 namespace px4_offboard_control
@@ -73,6 +74,8 @@ private:
   bool planMission(const Eigen::Vector3d & start, std::string & error);
 
   void publishCommand(uint16_t command, float param1 = 0.0F, float param2 = 0.0F);
+  Eigen::Vector3d referenceOffset(bool takeoff_phase, double traj_t) const;
+  void publishEvent(const std::string & text);
   void publishSetpoint(
     const SetpointSource source, const TrajectorySample * ref,
     const Eigen::Vector3d & velocity_command, bool velocity_mode);
@@ -98,6 +101,10 @@ private:
   StateMachineConfig sm_config_;
   double fault_stop_stream_after_s_{-1.0};
   double fault_drop_position_after_s_{-1.0};
+  // V&V test inputs (all off by default, see test_inputs.hpp)
+  ReferenceSteps reference_steps_;
+  DropoutSchedule fault_dropout_;
+  std::size_t fault_delay_ticks_{0};
 
   // Runtime state (only touched from the single executor thread)
   std::unique_ptr<MissionStateMachine> sm_;
@@ -119,6 +126,9 @@ private:
   double mission_start_{-1.0};
   bool stream_stopped_logged_{false};
   bool position_dropped_logged_{false};
+  bool dropout_logged_{false};
+  int last_step_index_{-1};
+  DelayLine<px4_msgs::msg::TrajectorySetpoint> setpoint_delay_;
   // Command round trip: steady-clock send time of the last command per id.
   std::map<uint32_t, double> command_sent_at_;
   double pending_rtt_ms_{-1.0};
