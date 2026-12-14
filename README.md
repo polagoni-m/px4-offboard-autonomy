@@ -232,6 +232,147 @@ The unit tests cover:
 - **Geofence** (`test_geofence.cpp`) and **frames** (`test_frames.cpp`).
 - **Metrics** (`test_metrics.py`): RMSE, max error, rate and jitter, latency filtering and time-sync validity, state timing, run summaries and aggregation.
 
+## Verification & Validation
+
+Requirements-based verification of the offboard stack in PX4 SITL + Gazebo Harmonic. Each requirement has one measurable acceptance criterion; tests are linked to requirements; every verdict points to the logged evidence. A failing requirement is reported as FAIL with a problem report. Limits are not adjusted after the fact.
+
+| File | What it holds |
+|---|---|
+| [`requirements/flight_control.yaml`](requirements/flight_control.yaml) | 31 "shall" requirements: id, text, method (SITL test / unit / both), metric and limit, rationale, and the date and commit each limit was set at (2026-12-13, `ab601c8`) |
+| [`requirements/gtest_map.yaml`](requirements/gtest_map.yaml) | requirement → gtest name patterns. pytest tests use `@pytest.mark.req("FC-...")` instead |
+| [`requirements/problem_reports.yaml`](requirements/problem_reports.yaml) | root cause (or best hypothesis) for each FAIL and for analyzer issues |
+| [`vnv/`](vnv/) | scenario metrics, 24 requirement-linked SITL scenario tests, evidence plugin, matrix builder |
+| [`tools/telemetry_analyzer/`](tools/telemetry_analyzer/) | log analyzer and one-page test debriefs (reads the run CSVs and the PX4 ULog via pyulog) |
+| [`results/vnv/`](results/vnv/) | traceability matrix (csv / md / html), analyzer evaluation, coverage, test reports, example debriefs |
+
+**Requirement categories**
+
+| Category | IDs | Examples of the acceptance criteria |
+|---|---|---|
+| Altitude hold and step response | FC-ALT-001..003 | hold error ≤ 0.10 m; 1 m step: 10–90 % rise ≤ 2.65 s, overshoot ≤ 10 % |
+| Position hold and step response | FC-POS-001..003 | hold error ≤ 0.10 m; 2 m step: rise ≤ 2.80 s, overshoot ≤ 10 % |
+| Trajectory tracking | FC-TRK-001..005 | mission RMSE ≤ 0.25 m (MPC ≤ 0.10 m), max error ≤ 0.50 m, takeoff RMSE ≤ 0.50 m |
+| Setpoint stream timing | FC-TIM-001..003 | 49–51 Hz, period std ≤ 2 ms, no gap > 100 ms |
+| MPC solver | FC-MPC-001..003 | solve time p99 ≤ 5 ms (of a 20 ms tick), ≥ 99.9 % of QPs solved |
+| Failsafes | FC-FS-001..005 | link loss → PX4 AUTO_LAND within 1.5 s; position loss → node reaction within 1.0 s; geofence excursion ≤ 0.5 m; landed and disarmed within 20 s; no setpoints after PX4 takes over |
+| Mode transitions | FC-MODE-001..005 | ≥ 1 s of setpoints before the OFFBOARD request; never armed outside OFFBOARD; nominal state sequence |
+| Startup checks | FC-START-001..003 | invalid parameters / missions rejected at configure; no OFFBOARD request before PX4 preflight checks pass |
+| Interfaces | FC-IF-001 | ENU ↔ NED conversion |
+
+The step scenario holds the takeoff hover and applies reference steps of +1 m altitude (t = 8 s) and +2 m x (t = 16 s), without preview. Each limit comes from a design value: PX4's position-loop gains (MPC_XY_P 0.95 /s and MPC_Z_P 1.0 /s give first-order rise times of about 2.3 s and 2.2 s, plus margin), PX4's offboard-loss timeout (1 s), and the node's own margins (0.5 s position staleness, 0.5 m geofence margin). The YAML header lists which earlier results were already known when the limits were written.
+
+**How to run**
+
+```bash
+source /opt/ros/jazzy/setup.bash && source install/setup.bash
+export PYTHONPATH=$PWD:$PWD/tools/telemetry_analyzer   # run_vnv.sh sets this itself
+export ROS_DOMAIN_ID=71 GZ_PARTITION=vnv     # optional: isolate from other ROS 2 / Gazebo users
+scripts/run_vnv.sh                           # all stages: sitl faults unit coverage scenario analyzer matrix
+scripts/run_vnv.sh unit coverage scenario analyzer matrix   # no simulation; reuses recorded runs
+python3 -m vnv list                          # requirements with method and limit
+python3 -m telemetry_analyzer runs/vnv/nominal/nominal_mpc_seed1 --out /tmp/debrief   # one debrief
+docker run --rm -v $PWD/out:/ws/vnv_out px4-offboard-autonomy vnv-sitl   # 1 seed per scenario in Docker
+```
+
+The committed results come from 13 V&V runs (nominal: 2 controllers × 3 seeds; step: 2 × 2; link loss, position loss and geofence with the MPC) plus 20 fault-injection runs for the analyzer, each in a fresh PX4 SITL + Gazebo instance.
+
+### Traceability matrix
+
+Source: [`results/vnv/traceability_matrix.md`](results/vnv/traceability_matrix.md) ([csv](results/vnv/traceability_matrix.csv), [html](results/vnv/traceability_matrix.html)). Each row is requirement → linked tests → verdict → evidence (metric value per run vs the limit, and the log path).
+
+**31 requirements, 31 verified (29 PASS, 2 FAIL), 0 NOT TESTED.**
+
+| Category | Requirements | PASS | FAIL | NOT TESTED |
+|---|---|---|---|---|
+| Altitude hold and step response | 3 | 3 | 0 | 0 |
+| Position hold and step response | 3 | 3 | 0 | 0 |
+| Trajectory tracking | 5 | 3 | 2 | 0 |
+| Setpoint stream timing | 3 | 3 | 0 | 0 |
+| MPC solver | 3 | 3 | 0 | 0 |
+| Failsafes | 5 | 5 | 0 | 0 |
+| Mode transitions | 5 | 5 | 0 | 0 |
+| Startup checks | 3 | 3 | 0 | 0 |
+| Interfaces | 1 | 1 | 0 | 0 |
+
+Selected evidence (worst run first where it matters):
+
+| Requirement | Limit | Measured |
+|---|---|---|
+| FC-ALT-002 altitude step rise time | ≤ 2.65 s | MPC 1.34 / 1.44 s, baseline_ff 2.22 / 2.04 s |
+| FC-POS-003 position step overshoot | ≤ 10 % | MPC 8.99 / 9.33 %, baseline_ff 5.06 / 4.98 % (smallest margin in the matrix) |
+| FC-TRK-001 mission RMSE | ≤ 0.25 m | worst run 0.176 m (baseline_ff seed 1) |
+| FC-TIM-002 setpoint period std | ≤ 2 ms | worst run 1.28 ms (MPC seed 1) |
+| FC-MPC-001 solve time p99 | ≤ 5 ms | worst run 0.49 ms |
+| FC-FS-001 link loss → PX4 AUTO_LAND | ≤ 1.5 s | 1.03 s |
+| FC-FS-002 position loss → node reaction | ≤ 1.0 s | 0.48 s |
+| FC-FS-003 geofence excursion | ≤ 0.5 m | 0.28 m |
+
+**The two FAILs** ([`problem_reports.yaml`](requirements/problem_reports.yaml)):
+- **FC-TRK-004, takeoff RMSE ≤ 0.50 m: FAIL in 6/6 runs** (baseline_ff 0.67–0.74 m, MPC 1.11–1.14 m). This was expected when the limit was written, and the limit was kept because it is what the design intends. PR-001: the takeoff reference starts moving while the vehicle is still on the ground, and the MPC's rate constraint holds its command back while the measured velocity is zero. The fix is the first item under [Next steps](#next-steps).
+- **FC-TRK-003, MPC mission RMSE ≤ 0.10 m: FAIL in 1/3 runs** (0.147 m; the other two 0.055 and 0.051 m). PR-002: every timing indicator of that run is worse than in the other two (setpoint period std 1.28 vs 0.36 / 0.42 ms, solve-time p99 0.49 vs 0.23 / 0.22 ms, setpoint priming 2.04 vs 1.05 / 1.03 s). This points to host load during that run, but it is not proven. The run stays in the evidence and was not re-flown to replace it.
+
+### Telemetry analyzer
+
+`python3 -m telemetry_analyzer RUN_DIR... --out DIR` checks each run against [`limits.yaml`](tools/telemetry_analyzer/limits.yaml) and writes a one-page debrief (Markdown + HTML + plots):
+
+| Check | Method | Flag when |
+|---|---|---|
+| tracking | commanded vs measured position over MISSION (TAKEOFF if no mission), resampled to 50 Hz | RMSE > 0.25 m or max > 0.5 m |
+| lag | reference velocity vs measured velocity: the shift (0–2 s) with the highest Pearson correlation over the overlapping samples | lag > 0.30 s |
+| oscillation | error high-passed (minus its 1 s moving average); RMS, share of 0.5–10 Hz power within ±0.25 Hz of the spectral peak, zero-crossing rate | RMS > 2 cm and peak share > 0.5 |
+| saturation | PX4 ULog: collective thrust within 0.01 of `MPC_THR_MAX` (read from the log) or any motor ≥ 0.99, as a fraction of airborne time | duty > 5 % |
+| dropouts | setpoint inter-arrival gaps > 3 × the 20 ms period while streaming | any gap |
+
+**Evaluation against injected faults.** The limits were calibrated on earlier nominal runs and development runs (seed 99), then frozen. After that, 20 fault runs (5 faults × 2 controllers × seeds 1–2) and the 6 nominal V&V runs were scored against [`ground_truth.yaml`](tools/telemetry_analyzer/ground_truth.yaml). Faults: PX4 velocity-loop gain `MPC_XY_VEL_P_ACC` 1.8 → 6.0; 0.3 s command delay in the node; `MPC_THR_MAX` 0.75 and a milder 0.78 (hover needs about 0.73 here); and setpoint stream stops of 0.4 s every 4 s. Source: [`results/vnv/analyzer_eval.csv`](results/vnv/analyzer_eval.csv), per run: [`analyzer_eval.md`](results/vnv/analyzer_eval.md).
+
+| Check | TP | FN | FP | TN | Recall | False-positive rate |
+|---|---|---|---|---|---|---|
+| tracking | 0 | 0 | 0 | 6 | n/a | 0 % |
+| lag | 2 | 2 | 0 | 6 | 50 % | 0 % |
+| oscillation | 2 | 2 | 0 | 6 | 50 % | 0 % |
+| saturation | 4 | 4 | 0 | 10 | 50 % | 0 % |
+| dropouts | 4 | 0 | 3 | 19 | 100 % | 14 % |
+
+What the misses and false alarms are:
+- **lag FN (2):** the latency fault on the MPC. The MPC previews the reference, so a 0.3 s command delay does not show up as reference-to-velocity lag (0.078–0.088 s). It shows up as ringing instead: oscillation is flagged on both runs, but that cell is unscored. On baseline_ff the same fault gives a 0.48 s lag and is caught (2/2).
+- **oscillation FN (2):** the gain fault on baseline_ff. The ULog confirms `MPC_XY_VEL_P_ACC` = 6.0 was applied, but with this controller the error did not ring (high-passed RMS 0.4–0.5 cm). With the MPC, the same fault gives 5.4–9.4 cm and is caught.
+- **saturation FN (4):** the mild 0.78 thrust limit saturates only 2.1–2.5 % of airborne time, under the 5 % limit. It is kept as a sensitivity case; the 0.75 limit gives 5.1–7.0 % and is caught 4/4.
+- **dropout FP (3):** gaps of 113, 154 and 679 ms in runs without an injected dropout. In all three, the node's own message stamps stay 20 ms apart through the gap and the samples arrive later in a burst. The recorder stalled; the stream to PX4 did not stop. PR-003: measure gaps on the publisher stamp instead, and score that change on new runs.
+- tracking flags 5 of the 20 fault runs (unscored): the latency fault on baseline_ff (both runs, 0.58 m RMSE), one gain-fault run, one mild-thrust run and one dropout-fault run.
+
+**Debrief excerpt** ([`results/vnv/debrief_examples/fault_gain_mpc_seed2`](results/vnv/debrief_examples/fault_gain_mpc_seed2/debrief.md)):
+
+> **Verdict: ANOMALIES FLAGGED** (tracking, oscillation)
+>
+> Non-default PX4 parameters in the ULog: `MPC_XY_VEL_P_ACC` = 6 (default 1.8)
+>
+> | Check | Verdict | Measured | Limit |
+> |---|---|---|---|
+> | tracking | **FLAG** | RMSE 0.195 m, max 0.527 m over MISSION | RMSE <= 0.25 m and max <= 0.5 m |
+> | lag | **OK** | measured velocity lags the command by 123 ms (peak correlation 0.94) | <= 0.3 s |
+> | oscillation | **FLAG** | high-passed error RMS 9.4 cm, peak 1.25 Hz holds 99 % of in-band power, zero-crossing rate 1.29 Hz | flag if hp RMS > 0.02 m and peak share > 0.5 |
+> | saturation | **OK** | 0.0 % of airborne time saturated | <= 0.05 |
+> | dropouts | **OK** | 0 gaps > 60 ms (longest 26 ms) while streaming | <= 0 gaps |
+
+![Debrief plots, gain fault on the MPC](results/vnv/debrief_examples/fault_gain_mpc_seed2/debrief.png)
+
+### Structural coverage
+
+gcov/lcov on the C++ unit tests (gtest), `px4_offboard_control` sources and headers, Debug `-O0 --coverage` build (`scripts/coverage.sh`; [`results/vnv/coverage/`](results/vnv/coverage/)):
+
+| | Lines | Functions | Branches |
+|---|---|---|---|
+| All gcov branches | 68.9 % (801 / 1162) | 73.9 % (68 / 92) | 40.3 % (1165 / 2892) |
+| Exception branches excluded | 68.9 % | 73.9 % | 64.6 % (1164 / 1801) |
+
+Per file: `mpc.cpp` 97.7 % lines, `trajectory.cpp` 94.4 %, `geofence.cpp` 92.0 %, `mission_state_machine.cpp` 83.3 %, and `offboard_controller_node.cpp` 41.0 %. Most of the node's code runs only with PX4 connected, so the SITL scenarios exercise it, and those runs are not instrumented. gcov counts object-code branches, including the exception edges the compiler adds, which is why two branch figures are given. **MC/DC is not measured**, and neither figure is DO-178C decision coverage.
+
+### Verification of the Docker / CI path
+
+CI has two V&V jobs. `vnv-unit` runs `run_vnv.sh unit coverage scenario analyzer matrix` in `ros:jazzy`; with no recorded runs there, the SITL tests skip and their requirements show NOT TESTED. The SITL job runs `vnv-sitl` in the Docker image (1 seed per scenario). `vnv-matrix` then merges both into one matrix in the job summary. CI was not run for this change. The same commands were run locally, and the Docker part was run against an image with this branch's runtime layer ([`results/vnv/docker_check/`](results/vnv/docker_check/traceability_matrix.md)). That run covered 1 seed per scenario with no unit stage: **16 verified (13 PASS, 3 FAIL), 15 NOT TESTED**. FC-TRK-004 failed as it does natively. FC-ALT-002 (rise 4.24 s) and FC-TIM-002 (period std 2.89 ms) failed in the same MPC step run. In that run, PX4's own height estimate and vertical velocity disagree: over 1 s the velocity integrates to 0.31 m while the height changes 0.05 m (PR-004, open). A local run of the `vnv-unit` commands with no recorded runs gave 7 PASS and 24 NOT TESTED ([`results/vnv/ci_local/`](results/vnv/ci_local/traceability_matrix.md)). Merging it with the Docker evidence, as the `vnv-matrix` job does, gives 31 verified (28 PASS, 3 FAIL), 0 NOT TESTED ([`ci_local/merged/`](results/vnv/ci_local/merged/traceability_matrix.md)).
+
+While checking the Docker path, a bug in the evidence extraction was found and fixed: the position-loss trigger took the first repeated position sample, which can happen under load before the fault, so in one container run the reaction time came out several times longer than the event log showed. It now uses the start of the final frozen stretch. The native value (0.48 s) did not change, and the limit was not touched.
+
 ## Design decisions and trade-offs
 
 **Lifecycle node.** `on_configure` loads and validates every parameter, plans the mission, and checks it against the geofence and obstacles before anything is armed. A mission that clips an obstacle fails the `configure` transition; during development it caught a waypoint set passing 1.47 m from a pillar when 1.5 m was required. `on_activate` starts the 50 Hz loop. `on_deactivate` stops the setpoint stream, which PX4 treats as an offboard loss, so a supervisor can always hand control back to PX4's failsafe.
@@ -274,7 +415,8 @@ The recorder logs `time.monotonic()` for the same reason: setpoint-period statis
 - **Obstacle handling is validation, not avoidance.** Trajectories are checked against cylinder obstacles and rejected if too close. There is no replanning and no perception.
 - **The MPC model is a per-axis linear lag.** Dead time and axis coupling are ignored. τ is a tuning value, not an identified parameter (see above). The MPC also tracks takeoff worse than the feed-forward baseline.
 - **N = 5 seeds** per controller on one mission. The differences between controllers are far larger than the run-to-run spread, but this is one trajectory, not a benchmark suite.
-- **CI scope.** One job builds the workspace in `ros:jazzy` and runs lint and unit tests. A second job builds the Docker image (PX4 compiled from source, cached between runs with the GitHub Actions cache) and runs the headless SITL smoke test in it. The evaluation batch (≈ 20 min of simulation) is not run in CI. Its outputs are committed under `results/`.
+- **CI scope.** One job builds the workspace in `ros:jazzy` and runs lint and unit tests. A second job runs the unit-level V&V (gtest, coverage, analyzer tests, requirement tests) and uploads its matrix. A third builds the Docker image (PX4 compiled from source, cached between runs with the GitHub Actions cache), runs the headless SITL smoke test and the SITL V&V scenarios with one seed each, and a last job merges both into one traceability matrix. The full evaluation batch and the analyzer fault campaign (≈ 45 min of simulation) are not run in CI. Their outputs are committed under `results/`.
+- **V&V scope.** Requirements are derived from the design, not from a hazard analysis or system requirements, and the same person wrote the requirements, the code and the tests. Coverage is from unit tests only; MC/DC is not measured. The analyzer has been evaluated on 26 runs (20 with faults), so its recall and false-positive figures are rough.
 
 ## Next steps
 
@@ -288,15 +430,21 @@ The recorder logs `time.monotonic()` for the same reason: setpoint-period statis
 ## Repository layout
 
 ```
-.github/workflows/ci.yml      build + lint + unit tests in ros:jazzy; SITL smoke test in Docker
+.github/workflows/ci.yml      build + lint + unit tests in ros:jazzy; V&V unit level; SITL smoke
+                              test + SITL V&V scenarios in Docker; merged traceability matrix
 dependencies.repos            px4_msgs pinned to v1.16.2 (vcs import)
 docker/                       multi-stage image: PX4 SITL + agent + workspace, headless smoke test
 results/                      metrics tables (md + csv), plots, sysid fit, tau sensitivity, QoS capture,
                               demo GIF; verification_rerun/ holds the independent rerun tables
+requirements/                 flight-control requirements, gtest links, problem reports
+results/vnv/                  traceability matrix, analyzer evaluation, coverage, debrief examples
+scripts/                      run_vnv.sh (V&V runner), coverage.sh (gcov/lcov)
 src/px4_offboard_control/     C++ core library, lifecycle/component node, gtests
 src/px4_offboard_interfaces/  TrackingStatus.msg
 src/px4_offboard_bringup/     launch files, world, parameters, launch_testing SITL test
 src/px4_offboard_eval/        recorder, experiment runner, metrics, plots, pytest
+tools/telemetry_analyzer/     log analyzer and test debriefs (pyulog), fault evaluation
+vnv/                          requirement-linked scenario tests, evidence plugin, matrix builder
 ```
 
 ## License
