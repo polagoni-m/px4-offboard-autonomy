@@ -246,8 +246,15 @@ def failsafe_metrics(run_dir: str) -> Dict[str, object]:
         stopped = after[after['published'] == 0]
         trigger = float(stopped['recv_time_s'].iloc[0]) if not stopped.empty else math.nan
     elif scen == 'position_loss':
-        frozen = after[after['px4_ts_us'].diff() == 0]
-        trigger = float(frozen['recv_time_s'].iloc[0]) if not frozen.empty else math.nan
+        # After the injected loss the node never sees a new position sample, so the
+        # trigger is the first tick of the final frozen stretch. A single repeated
+        # sample earlier (two control ticks between two position messages, common
+        # under host load) is not the fault.
+        ts = after['px4_ts_us'].to_numpy()
+        if len(ts) > 1 and ts[-1] == ts[-2]:
+            changed = np.flatnonzero(np.diff(ts) != 0)
+            first_frozen = changed[-1] + 2 if len(changed) else 1
+            trigger = float(after['recv_time_s'].iloc[first_frozen])
     elif scen == 'geofence':
         br = s[s['geofence_breach'] == 1]
         trigger = float(br['recv_time_s'].iloc[0]) if not br.empty else math.nan

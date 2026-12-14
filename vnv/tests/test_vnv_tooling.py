@@ -149,6 +149,25 @@ def test_mode_and_failsafe_metrics_on_synthetic_run(tmp_path):
     assert sm.run_dirs(str(tmp_path), scenario='geofence') == []
 
 
+def test_position_loss_trigger_ignores_isolated_repeated_samples(tmp_path):
+    # Position samples freeze for good at t = 8.0 s; a single repeated sample at
+    # t = 6.0 s (two control ticks between two position messages) is not the fault.
+    t = np.round(np.arange(0.0, 12.0, 0.02), 3)
+    state = np.where(t < 5, 'TAKEOFF', np.where(t < 8.5, 'MISSION', 'FAILSAFE_LAND'))
+    sample = np.where(t < 8.0, t, 7.98)
+    sample[(t > 5.995) & (t < 6.005)] = 5.98
+    status = {'recv_time_s': t, 'state': state, 'published': 1,
+              'px4_ts_us': np.round(sample * 1e6).astype(int), 'geofence_breach': 0, 'px': 0.0}
+    run = str(tmp_path / 'position_loss_mpc_seed1')
+    _write_run(run, 'position_loss', 'mpc', status,
+               {'recv_time_s': [0.0], 'nav_state': [14], 'arming_state': [2]},
+               {'recv_time_s': t[t < 8.5]},
+               {'recv_time_s': [8.5], 'event': ['MISSION -> FAILSAFE_LAND: position lost']})
+    f = sm.failsafe_metrics(run)
+    assert f['trigger_time_s'] == pytest.approx(8.0)
+    assert f['node_reaction_delay_s'] == pytest.approx(0.5)
+
+
 def _records():
     return [
         {'nodeid': 'vnv/tests/test_sitl_scenarios.py::test_a', 'reqs': ['R-1'], 'sitl': True,
