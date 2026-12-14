@@ -404,6 +404,72 @@ A hook is needed because `PX4_PARAM_*` environment variables are applied before 
 
 The recorder logs `time.monotonic()` for the same reason: setpoint-period statistics computed from wall-clock time showed multi-second phantom gaps.
 
+## Log triage
+
+Batch event detection and defect-style triage over many recorded runs ([`vnv/triage/`](vnv/triage/)). The scanner walks a folder tree, reads each run's PX4 ULog with pyulog plus the ROS 2 recorder logs (`status.csv`, `setpoints.csv`, `events.csv`, `timesync.csv`), runs the existing analyzer checks and a set of event detectors, groups the events across runs into anomaly types and writes one ticket per type.
+
+```bash
+export PYTHONPATH=$PWD:$PWD/tools/telemetry_analyzer
+python3 -m vnv.triage scan runs/analyzer_eval runs/vnv/nominal --out results/triage/scans/eval
+python3 -m vnv.triage report results/triage/scans/eval results/triage/scans/other --out results/triage
+python3 -m vnv.triage evaluate results/triage/scans/eval --out results/triage
+python3 -m vnv.triage regress --a default_gains results/triage/scans/eval/runs__vnv__nominal__*.json \
+    --b rate_gain_x6 results/triage/scans/release_b --out results/triage
+python3 -m pytest vnv/triage/tests -q        # 22 unit tests, no SITL data needed
+```
+
+**Detectors** (all rules and thresholds in [`rules.yaml`](vnv/triage/rules.yaml), each with its source). Every event gets a first-bad timestamp on the PX4 ULog clock and relative to the node's TAKEOFF entry, a duration, a severity and a suspected subsystem. Medium and high events become tickets.
+
+| Event | Rule | Suspected subsystem |
+|---|---|---|
+| PX4 mode change / failsafe | `vehicle_status` leaves OFFBOARD while armed before the node asked to land; a `failsafe_flags` field goes false → true while airborne; node events FAILSAFE_LAND / PX4_FAILSAFE | PX4 failsafe; the flag's own subsystem (offboard signal lost → offboard link, position invalid → estimator); node reason text |
+| Estimator reset | EKF2 xy / z / vxy / vz reset counter changes while airborne (`vehicle_local_position`) | estimator |
+| Estimator inconsistency | over 1 s, ∫vz dt and the height change differ by > 0.27 m (the PR-004 symptom) | estimator, or host timing if the window has a ULog sample gap > 4 × the median period |
+| Setpoint dropout | gap > 60 ms on both the node's stamp and the recorder's receive time | offboard link |
+| Recorder stall | receive-time gap > 60 ms while the node's stamps stay 20 ms apart (PR-003) | host timing |
+| Command-path delay | shift that best maps the node's logged command onto the `trajectory_setpoint` PX4 logged, > 0.10 s | offboard link |
+| Thrust saturation | intervals ≥ 0.1 s with thrust at `MPC_THR_MAX` or a motor ≥ 0.99 (analyzer definitions); high if > 5 % of airborne time | controller |
+| Tracking excursion | \|p − p_ref\| > 0.5 m (FC-TRK-002) in MISSION | controller |
+| Attitude-rate spike / oscillation | \|(p, q)\| > 2.86 rad/s, or its 2 s RMS > 0.78 rad/s | controller |
+| Host timing | node tick > 60 ms, PX4 cpuload > 0.8, ULog sample gaps, time-sync clock steps (the last two are low severity) | host timing |
+| Analyzer checks | tracking / lag / oscillation FLAG from the frozen `limits.yaml` | controller |
+
+Precedence inside a run: if a command delay or a real dropout is present, the run's tracking, lag and oscillation symptoms are attributed to the offboard link. **Clustering:** per run, events with the same (type, subsystem) form an instance with a 4-value signature (log count, log total duration, log peak / threshold, first-bad time). Instances are compared only within the same (type, subsystem) bucket. Inside a bucket, agglomerative clustering (scipy, average linkage) runs on standardized features, cut at distance 1.5. Each ticket lists the count, the affected runs, the repro artifact (ULog path, scenario, controller, seed, and the `run_experiments` command), the first bad timestamp, the linked requirements with their matrix verdict, and a matching problem report.
+
+**Calibration before evaluation.** The new thresholds (rate spike / RMS, estimator mismatch, CPU load, command delay) were set only from the 12 seed-99 development runs (`runs/dev`, and two rate-gain runs flown for this work). The source is [`calibration.md`](results/triage/calibration.md), committed before the evaluation scans. Requirement limits and analyzer limits were reused unchanged. The ground truth ([`labels.yaml`](vnv/triage/labels.yaml)) maps each injected fault to the subsystem a correct triage should name.
+
+**Evaluation** on the 20 fault runs and the 6 nominal V&V runs ([`results/triage/eval.md`](results/triage/eval.md)):
+
+| Fault | Expected subsystem | Detected | Top-1 suspected subsystem |
+|---|---|---|---|
+| `MPC_XY_VEL_P_ACC` 6.0 (gain) | controller | 2/4 | 2/4 |
+| 0.3 s command delay | offboard link | 4/4 | 4/4 |
+| `MPC_THR_MAX` 0.75 | controller | 4/4 | 4/4 |
+| `MPC_THR_MAX` 0.78 (mild) | controller | 4/4 | 4/4 |
+| 0.4 s setpoint dropouts | offboard link | 4/4 | 4/4 |
+| **all faults** | | **18/20** | **18/20** |
+
+- **False tickets on nominal runs: 1 of 6 runs** (nominal_mpc_seed1). Its height and vertical-velocity estimates disagree by 0.53 m in one 1 s window, during a 40 ms PX4 SITL stall. The ticket blames host timing and links PR-002, the problem report for that run. It is 1 of 23 clusters in the evaluation set.
+- **Clustering purity 90 %** (share of instances whose fault label is their cluster's majority). Severe and mild thrust limits land in separate clusters. The mixed clusters are analyzer tracking flags, host-timing tickets (estimator mismatch during SITL stalls, recorder stalls) and a battery failsafe flag. These show up under several faults.
+- **Misses:** the gain fault with baseline_ff (2 runs). Its roll/pitch rate stays at 0.28 rad/s peak and the analyzer does not flag it either. One of those two runs is ticketed only for an SITL battery failsafe flag (`battery_unhealthy`), which is a real event in that log but not the injected fault.
+- The command-delay detector finds 0.30-0.31 s on all 4 latency runs (0.00-0.01 s on every other evaluation run), including the 2 MPC runs the analyzer's lag check missed. The recorder-stall rule separates the 3 analyzer dropout false positives (PR-003) from real dropouts. That rule follows PR-003's own next step and was designed after those runs were known, so it is not an independent test.
+- PR-004 is **not** reproduced by the scan. In the Docker step run, no EKF2 reset happens while airborne (the counters change only before takeoff, as in every run). The worst 1 s height / velocity mismatch is 0.20 m, under the 0.27 m threshold.
+
+**Triage report** over the 40 committed runs (V&V, fault, step, failsafe and Docker-check runs): 79 anomaly instances in **31 tickets** ([`triage_report.md`](results/triage/triage_report.md), [json](results/triage/triage_report.json)). Three tickets link a problem report: two recorder-stall tickets link PR-003 and one host-timing ticket links PR-002.
+
+**Regression summary.** Release A is the 6 nominal V&V runs. Release B is 4 nominal runs of the same build (00997de) with a deliberately injected regression: PX4 roll/pitch rate-loop P gain 0.15 → 0.9 (mpc and baseline_ff, seeds 1–2). The raw logs were deleted after scanning; the scan records are kept. Result: **5 new, 1 fixed, 0 persisting** clusters ([`regression_default_gains_vs_rate_gain_x6.md`](results/triage/regression_default_gains_vs_rate_gain_x6.md)). The new clusters are thrust / motor saturation in 4/4 runs (54–64 % of airborne time), sustained rate oscillation in 4/4 (2 s RMS 0.83–0.88 rad/s; nominal 0.06–0.16), the analyzer tracking flag in 3/4, and tracking excursions above 0.5 m in 2/4. The "fixed" cluster is the PR-002 host-timing ticket, which simply did not recur in 4 runs. The same comparison between controllers on the evaluation set, baseline_ff → mpc, gives 8 new, 9 fixed and 6 persisting ([`regression_baseline_ff_vs_mpc.md`](results/triage/regression_baseline_ff_vs_mpc.md)).
+
+**Runtime:** 56 runs, 0.926 GB of ULog + CSV, scanned in 12.9 s in one process, about 260 runs per minute ([`runtime.md`](results/triage/runtime.md)). pyulog parses only the 10 topics the detectors need.
+
+**Limits.**
+- PX4 SITL + Gazebo only.
+- The labelled set is small: 20 fault runs, 6 nominal runs, 5 fault types. The per-fault rates are counts, not statistics.
+- Detectors are rule-based with documented thresholds; there is no learning.
+- Suspected-subsystem attribution is a heuristic: it uses event type, flag name and the precedence rules above, not a root-cause analysis. Two faults map to "controller", so a top-1 hit does not mean the specific cause was identified.
+- Position-loss and link-loss faults are injected at the node, as in the V&V scenarios.
+- Release B is a parameter change on the same build, not a code change.
+- CAN, LIN and automotive Ethernet are not part of this project. The transport here is uXRCE-DDS over localhost UDP.
+
 ## Limitations
 
 - **Simulation only.** PX4 SITL + Gazebo Harmonic. Nothing has been flown on hardware, and no number here says anything about a real vehicle, real sensors, wind or a real radio link.
@@ -438,6 +504,7 @@ results/                      metrics tables (md + csv), plots, sysid fit, tau s
                               demo GIF; verification_rerun/ holds the independent rerun tables
 requirements/                 flight-control requirements, gtest links, problem reports
 results/vnv/                  traceability matrix, analyzer evaluation, coverage, debrief examples
+results/triage/               triage report, evaluation, regression summaries, runtime, scan records
 scripts/                      run_vnv.sh (V&V runner), coverage.sh (gcov/lcov)
 src/px4_offboard_control/     C++ core library, lifecycle/component node, gtests
 src/px4_offboard_interfaces/  TrackingStatus.msg
@@ -445,6 +512,8 @@ src/px4_offboard_bringup/     launch files, world, parameters, launch_testing SI
 src/px4_offboard_eval/        recorder, experiment runner, metrics, plots, pytest
 tools/telemetry_analyzer/     log analyzer and test debriefs (pyulog), fault evaluation
 vnv/                          requirement-linked scenario tests, evidence plugin, matrix builder
+vnv/triage/                   batch log triage: ULog + recorder-log event detectors, clustering,
+                              defect-style tickets, release comparison, evaluation
 ```
 
 ## License
