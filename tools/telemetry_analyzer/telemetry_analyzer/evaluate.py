@@ -2,8 +2,9 @@
 
   python3 -m telemetry_analyzer.evaluate RUNS_ROOT [RUNS_ROOT ...] --out results/vnv
 
-Writes analyzer_eval.csv (TP / FP / FN / TN and unscored verdicts per check)
-and analyzer_eval_runs.csv (verdict and value of every check on every run).
+Writes analyzer_eval.csv (TP / FP / FN / TN and unscored verdicts per check),
+analyzer_eval_runs.csv (verdict and value of every check on every run) and
+analyzer_eval.md (both as tables).
 """
 
 import argparse
@@ -81,6 +82,40 @@ def summarize(runs: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
+def _pct(x):
+    return 'n/a' if pd.isna(x) else f'{100 * x:.0f} %'
+
+
+def write_markdown(summ: pd.DataFrame, runs: pd.DataFrame, path: str):
+    n_runs = runs['run'].nunique()
+    lines = ['# Telemetry analyzer evaluation', '',
+             f'{n_runs} runs; ground truth in tools/telemetry_analyzer/ground_truth.yaml, '
+             'limits in tools/telemetry_analyzer/limits.yaml.', '',
+             '| Check | TP | FN | FP | TN | Recall | False-positive rate | '
+             'Unscored runs flagged / not flagged | Not evaluated |',
+             '|---|---|---|---|---|---|---|---|---|']
+    for _, r in summ.iterrows():
+        lines.append(f"| {r['check']} | {r['TP']} | {r['FN']} | {r['FP']} | {r['TN']} | "
+                     f"{_pct(r['recall'])} | {_pct(r['false_positive_rate'])} | "
+                     f"{r['unscored_flagged']} / {r['unscored_ok']} | {r['not_evaluated']} |")
+    lines += ['', '## Per run', '',
+              '| Run | Final state | ' + ' | '.join(CHECKS) + ' |',
+              '|---|---|' + '---|' * len(CHECKS)]
+    for name, g in runs.groupby('run', sort=True):
+        cells = []
+        for c in CHECKS:
+            row = g[g['check'] == c].iloc[0]
+            v = row['value']
+            val = 'n/a' if pd.isna(v) else f'{v:.3g}'
+            cells.append(f"{row['verdict']} ({val}) {row['outcome']}")
+        lines.append(f"| {name} | {g['final_state'].iloc[0]} | " + ' | '.join(cells) + ' |')
+    lines += ['', 'Cell format: verdict (metric value) outcome. Metrics: tracking = RMSE [m], '
+              'lag = s, oscillation = high-passed error RMS [m], saturation = duty (fraction), '
+              'dropouts = gap count.', '']
+    with open(path, 'w') as f:
+        f.write('\n'.join(lines))
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -93,6 +128,7 @@ def main():
     runs.to_csv(os.path.join(args.out, 'analyzer_eval_runs.csv'), index=False)
     summ = summarize(runs)
     summ.to_csv(os.path.join(args.out, 'analyzer_eval.csv'), index=False)
+    write_markdown(summ, runs, os.path.join(args.out, 'analyzer_eval.md'))
     print(summ.to_string(index=False))
 
 

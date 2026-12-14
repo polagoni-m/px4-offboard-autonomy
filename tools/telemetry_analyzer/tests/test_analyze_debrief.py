@@ -10,7 +10,7 @@ import pytest
 from telemetry_analyzer import debrief
 from telemetry_analyzer.__main__ import main as cli_main
 from telemetry_analyzer.analyze import analyze_run, load_limits
-from telemetry_analyzer.evaluate import evaluate, label, outcome, summarize
+from telemetry_analyzer.evaluate import evaluate, label, outcome, summarize, write_markdown
 
 RATE = 50.0
 
@@ -117,3 +117,5 @@ def test_evaluation_scoring(tmp_path):
     assert label({'scenarios': {}}, 'x', 'lag') is None
     assert outcome('unscored', 'FLAG') == 'UNSCORED_FLAG'
     assert math.isnan(s.loc['oscillation', 'recall'])
+    write_markdown(summarize(runs), runs, str(tmp_path / 'eval.md'))
+    assert '| lag | 1 | 0 |' in (tmp_path / 'eval.md').read_text()
