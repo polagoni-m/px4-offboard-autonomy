@@ -1,0 +1,6 @@
+# Analyzer evaluation fault: every tracking setpoint is published 0.3 s late
+# (15 ticks at 50 Hz), i.e. added latency in the control path.
+offboard_controller:
+  ros__parameters:
+    fault:
+      command_delay_s: 0.3

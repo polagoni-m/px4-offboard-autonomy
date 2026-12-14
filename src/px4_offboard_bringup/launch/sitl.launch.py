@@ -74,6 +74,11 @@ def _setup(context, *args, **kwargs):
     if pose:
         px4_env['PX4_GZ_MODEL_POSE'] = pose
     workdir = tempfile.mkdtemp(prefix='px4_sitl_')
+    if log_dir:
+        # Lets the experiment runner collect PX4's ULog (rootfs/log/) after the run.
+        os.makedirs(log_dir, exist_ok=True)
+        with open(os.path.join(log_dir, 'px4_workdir.txt'), 'w') as f:
+            f.write(workdir + '\n')
 
     # Parameter overrides. PX4's PX4_PARAM_<NAME> environment variables are
     # applied *before* the airframe file, whose `param set-default` calls then

@@ -1,0 +1,8 @@
+# Analyzer evaluation fault: after MISSION starts, the setpoint stream is
+# dropped for the last 0.4 s of every 4 s. That is below PX4's 1 s offboard-loss
+# timeout (COM_OF_LOSS_T), so PX4 keeps OFFBOARD and the mission continues.
+offboard_controller:
+  ros__parameters:
+    fault:
+      setpoint_dropout_period_s: 4.0
+      setpoint_dropout_duration_s: 0.4

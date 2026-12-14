@@ -1,0 +1,14 @@
+# Step-response scenario (V&V): take off to 3 m, hover 24 s, land. During the
+# hover the reference steps +1.0 m in altitude at 8 s and +2.0 m in x at 16 s
+# (times from the end of the takeoff trajectory). The steps are not previewed.
+offboard_controller:
+  ros__parameters:
+    takeoff:
+      altitude: 3.0
+      hover_s: 24.0
+    mission:
+      enabled: false
+    step:
+      times_s: [8.0, 16.0]
+      offsets: [0.0, 0.0, 1.0,
+                2.0, 0.0, 1.0]
