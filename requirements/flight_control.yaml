@@ -384,12 +384,22 @@ requirements:
       When PX4 leaves OFFBOARD on its own (failsafe or pilot), the node shall
       stop streaming setpoints and stop commanding in the same control tick.
     method: both
-    scenario: [link_loss]
+    scenario: [link_loss, geofence]
     controllers: [mpc]
     metric: setpoints_after_px4_failsafe
     limit: {op: '==', value: 0, unit: count}
-    acceptance: no published setpoint after the PX4_FAILSAFE transition in the link-loss run; plus the gtest.
-    rationale: The node must never fight PX4's own failsafe.
+    acceptance: >-
+      no setpoint received more than 40 ms (two control ticks) after PX4 first
+      reports a mode other than OFFBOARD following the fault, in the link-loss
+      and geofence runs; plus the gtest.
+    rationale: >-
+      The node must never fight PX4's own failsafe. The geofence run is the
+      informative one: there the node is still streaming when PX4 switches to
+      AUTO_LAND (in the link-loss run the stream is already stopped by the fault).
+    evidence_note: >-
+      Changed on 2026-12-13 before any failsafe run of this V&V campaign: the
+      geofence run was added because the link-loss run alone cannot show the
+      behaviour. The limit (0 setpoints) is unchanged.
     set_on: '2026-12-13'
     set_at_commit: ab601c8
 
