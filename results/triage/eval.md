@@ -3,6 +3,7 @@
 - Fault runs: 20; expected subsystem among the tickets: **18/20**; top-1 suspected subsystem correct: **18/20**
 - Nominal runs with at least one ticket-worthy event: **1/6**; clusters (tickets) that include a nominal run: 1 of 23 (1 with nominal runs only)
 - Clustering purity (instances whose fault label is the majority label of their cluster): **90 %**
+- Runs with missing detector inputs (not counted as clean evidence): 0/26
 
 ## Per fault
 

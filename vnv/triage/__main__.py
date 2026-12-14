@@ -70,13 +70,19 @@ def cmd_report(a):
     insts = tcl.instances(scans, rules['cluster']['min_severity'])
     clusters = tcl.cluster(insts, rules['cluster']['distance'])
     tks = report.tickets(clusters, scans, rules, a.prefix)
+    gaps = {s['path']: evaluate.evidence_gaps(s, rules) for s in scans}
+    gaps = {k: v for k, v in gaps.items() if v}
     head = (f'{len(scans)} runs scanned; {len(insts)} anomaly instances (run x event type x '
             f'subsystem, severity >= {rules["cluster"]["min_severity"]}) in {len(tks)} '
             'clusters, one ticket each. PX4 SITL + Gazebo runs only. Times are PX4 time (ULog '
-            'clock, s since boot) and seconds after the node entered TAKEOFF.')
+            'clock, s since boot) and seconds after the node entered TAKEOFF. Runs with '
+            f'missing detector inputs (a detector could not run, so no ticket does not mean '
+            f'clean): {len(gaps)}' + ''.join(f'; {k}: {", ".join(v)}' for k, v in gaps.items())
+            + '.')
     report.write_text(report.tickets_markdown(tks, head),
                       os.path.join(a.out, f'{a.name}.md'))
-    report.write_json({'runs': len(scans), 'instances': len(insts), 'tickets': tks},
+    report.write_json({'runs': len(scans), 'instances': len(insts),
+                       'runs_with_evidence_gaps': gaps, 'tickets': tks},
                       os.path.join(a.out, f'{a.name}.json'))
     print(f'[triage] {len(tks)} tickets from {len(scans)} runs -> {a.out}/{a.name}.md')
     return 0

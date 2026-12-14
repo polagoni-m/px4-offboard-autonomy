@@ -1,6 +1,6 @@
 # Triage report
 
-40 runs scanned; 79 anomaly instances (run x event type x subsystem, severity >= medium) in 31 clusters, one ticket each. PX4 SITL + Gazebo runs only. Times are PX4 time (ULog clock, s since boot) and seconds after the node entered TAKEOFF.
+40 runs scanned; 79 anomaly instances (run x event type x subsystem, severity >= medium) in 31 clusters, one ticket each. PX4 SITL + Gazebo runs only. Times are PX4 time (ULog clock, s since boot) and seconds after the node entered TAKEOFF. Runs with missing detector inputs (a detector could not run, so no ticket does not mean clean): 0.
 
 | Ticket | Severity | Suspected subsystem | Title | Runs | Events | Problem report |
 |---|---|---|---|---|---|---|

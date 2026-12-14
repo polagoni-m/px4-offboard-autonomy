@@ -357,3 +357,24 @@ def test_evaluate_detection_top1_and_false_tickets():
     assert res['fault_top1'] == 1          # thrust run: the earlier stall wins on the tie
     assert res['nominal_runs'] == 2 and res['nominal_runs_with_tickets'] == 1
     assert 'Per fault' in tev.markdown(res)
+
+
+def test_evidence_gaps_flag_missing_inputs_instead_of_clean():
+    full = {'ulog': 'runs/x/px4.ulg', 'analyzer': {'tracking': {}},
+            'stats': {'airborne_s': 40.0, 'estimator_mismatch_max_m': 0.1,
+                      'rate_xy_max_rad_s': 0.5, 'setpoint_gaps': {},
+                      'command_delay': {'samples': 180}}}
+    assert tev.evidence_gaps(full, RULES) == []
+    no_ulog = dict(full, ulog=None)
+    assert any('no PX4 ULog' in g for g in tev.evidence_gaps(no_ulog, RULES))
+    grounded = dict(full, stats=dict(full['stats'], airborne_s=0.0, command_delay={}))
+    g = tev.evidence_gaps(grounded, RULES)
+    assert any('airborne' in x for x in g) and any('command delay' in x for x in g)
+    assert any('analyzer' in x for x in tev.evidence_gaps(dict(full, analyzer={}), RULES))
+    # a nominal run with no ULog has no tickets but is listed, not silently clean
+    scans = [_scan('runs/e/n1', 'nominal', [])]
+    scans[0].update(ulog=None)
+    res = tev.evaluate(scans, RULES, {'nominal': None})
+    assert res['nominal_runs_with_tickets'] == 0
+    assert res['runs_with_evidence_gaps'] == [scans[0]['run']]
+    assert 'missing detector inputs' in tev.markdown(res)
