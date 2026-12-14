@@ -101,7 +101,7 @@
    "value": 1.0,
    "threshold": 0.0,
    "unit": "flag",
-   "detail": "failsafe_flags.battery_unhealthy set in flight; log: [failsafe] Failsafe activated",
+   "detail": "failsafe_flags.battery_unhealthy set while airborne; log: [failsafe] Failsafe activated",
    "source": "ulog",
    "flag": "battery_unhealthy"
   },
@@ -115,7 +115,7 @@
    "value": 1.0,
    "threshold": 0.0,
    "unit": "reset",
-   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "detail": "EKF2 attitude (quaternion) reset while airborne, e.g. yaw alignment",
    "source": "ulog",
    "counter": "quat_reset_counter"
   },
@@ -174,5 +174,5 @@
   }
  ],
  "bytes_read": 16998766,
- "scan_s": 0.242
+ "scan_s": 0.234
 }

@@ -5,9 +5,9 @@ Wall time of `python3 -m vnv.triage scan` (all detectors plus the existing analy
 | Scan | Runs | GB read | Wall [s] | Runs / min |
 |---|---|---|---|---|
 | calib (development runs (calibration)) | 12 | 0.200 | 2.7 | 264 |
-| eval (evaluation: 20 fault + 6 nominal runs) | 26 | 0.459 | 6.7 | 232 |
-| other (step, failsafe and Docker-check runs) | 14 | 0.192 | 2.9 | 292 |
+| eval (evaluation: 20 fault + 6 nominal runs) | 26 | 0.459 | 6.4 | 244 |
+| other (step, failsafe and Docker-check runs) | 14 | 0.192 | 2.8 | 304 |
 | release_b (release B (rate-gain regression)) | 4 | 0.075 | 1.0 | 232 |
-| **total** | **56** | **0.926** | **13.3** | **252** |
+| **total** | **56** | **0.926** | **12.9** | **261** |
 
 pyulog parses only the 10 topics the detectors use, which keeps one run (~18 MB ULog) at about 0.2-0.3 s.

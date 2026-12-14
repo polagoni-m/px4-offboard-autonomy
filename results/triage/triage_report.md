@@ -5,11 +5,11 @@
 | Ticket | Severity | Suspected subsystem | Title | Runs | Events | Problem report |
 |---|---|---|---|---|---|---|
 | TRI-001 | high | offboard link | Commands reach PX4 late (command-path delay) [offboard link] | 4 | 4 | - |
-| TRI-002 | high | controller | Collective thrust at MPC_THR_MAX in flight [controller] | 4 | 8 | - |
+| TRI-002 | high | controller | Collective thrust at MPC_THR_MAX while airborne [controller] | 4 | 8 | - |
 | TRI-003 | high | PX4 failsafe | Node enters a failsafe state [PX4 failsafe] | 2 | 2 | - |
 | TRI-004 | high | controller | Node enters a failsafe state [controller] | 2 | 2 | - |
 | TRI-005 | high | estimator | Node enters a failsafe state [estimator] | 2 | 2 | - |
-| TRI-006 | high | PX4 failsafe | PX4 leaves OFFBOARD in flight before the node asks to land [PX4 failsafe] | 2 | 2 | - |
+| TRI-006 | high | PX4 failsafe | PX4 leaves OFFBOARD while airborne before the node asks to land [PX4 failsafe] | 2 | 2 | - |
 | TRI-007 | high | controller | Roll/pitch rate spike [controller] | 2 | 2 | - |
 | TRI-008 | high | offboard link | Offboard setpoint stream stops [offboard link] | 2 | 2 | - |
 | TRI-009 | high | offboard link | Mission tracking error above 0.5 m [offboard link] | 2 | 8 | - |
@@ -17,18 +17,18 @@
 | TRI-011 | medium | controller | Analyzer: mission tracking RMSE / max above limit [controller] | 10 | 10 | - |
 | TRI-012 | medium | controller | Analyzer: velocity response lags the command [controller] | 6 | 6 | - |
 | TRI-013 | medium | offboard link | Offboard setpoint stream stops [offboard link] | 4 | 28 | - |
-| TRI-014 | medium | controller | Collective thrust at MPC_THR_MAX in flight [controller] | 4 | 4 | - |
+| TRI-014 | medium | controller | Collective thrust at MPC_THR_MAX while airborne [controller] | 4 | 4 | - |
 | TRI-015 | medium | controller | Analyzer: oscillating tracking error [controller] | 3 | 3 | - |
 | TRI-016 | medium | offboard link | Analyzer: mission tracking RMSE / max above limit [offboard link] | 3 | 3 | - |
 | TRI-017 | medium | host timing | Height and vertical velocity estimate disagree [host timing] | 3 | 3 | - |
 | TRI-018 | medium | controller | Mission tracking error above 0.5 m [controller] | 3 | 4 | - |
 | TRI-019 | medium | offboard link | Analyzer: velocity response lags the command [offboard link] | 2 | 2 | - |
 | TRI-020 | medium | offboard link | Analyzer: oscillating tracking error [offboard link] | 2 | 2 | - |
-| TRI-021 | medium | PX4 failsafe | PX4 failsafe flag raised in flight [PX4 failsafe] | 2 | 2 | - |
-| TRI-022 | medium | offboard link | PX4 failsafe flag raised in flight [offboard link] | 2 | 2 | - |
+| TRI-021 | medium | PX4 failsafe | PX4 failsafe flag raised while airborne [PX4 failsafe] | 2 | 2 | - |
+| TRI-022 | medium | offboard link | PX4 failsafe flag raised while airborne [offboard link] | 2 | 2 | - |
 | TRI-023 | medium | controller | Sustained roll/pitch rate oscillation [controller] | 2 | 2 | - |
 | TRI-024 | medium | host timing | Recorder stall: setpoints arrive late in a burst [host timing] | 2 | 2 | PR-003 |
-| TRI-025 | medium | controller | Collective thrust at MPC_THR_MAX in flight [controller] | 2 | 2 | - |
+| TRI-025 | medium | controller | Collective thrust at MPC_THR_MAX while airborne [controller] | 2 | 2 | - |
 | TRI-026 | medium | estimator | Height and vertical velocity estimate disagree [estimator] | 1 | 1 | - |
 | TRI-027 | medium | estimator | Height and vertical velocity estimate disagree [estimator] | 1 | 1 | - |
 | TRI-028 | medium | estimator | Height and vertical velocity estimate disagree [estimator] | 1 | 2 | - |
@@ -53,7 +53,7 @@
 | runs/analyzer_eval/fault_latency/fault_latency_mpc_seed1 | - | 1 | 14.10 | 0.00 |
 | runs/analyzer_eval/fault_latency/fault_latency_mpc_seed2 | - | 1 | 13.70 | 0.00 |
 
-## TRI-002: Collective thrust at MPC_THR_MAX in flight [controller]
+## TRI-002: Collective thrust at MPC_THR_MAX while airborne [controller]
 
 - **Severity:** high; **suspected subsystem:** controller
 - **Count:** 8 events in 4 runs; value range 0.051-0.070 duty
@@ -115,7 +115,7 @@
 | runs/docker_check/runs/failsafe/position_loss_mpc_seed1 | - | 1 | 29.01 | 15.15 |
 | runs/vnv/failsafe/position_loss_mpc_seed1 | - | 1 | 28.73 | 14.90 |
 
-## TRI-006: PX4 leaves OFFBOARD in flight before the node asks to land [PX4 failsafe]
+## TRI-006: PX4 leaves OFFBOARD while airborne before the node asks to land [PX4 failsafe]
 
 - **Severity:** high; **suspected subsystem:** PX4 failsafe
 - **Count:** 2 events in 2 runs; value range 18.000-18.000 nav_state
@@ -248,7 +248,7 @@
 | runs/analyzer_eval/fault_dropout/fault_dropout_mpc_seed1 | - | 7 | 23.89 | 10.50 |
 | runs/analyzer_eval/fault_dropout/fault_dropout_mpc_seed2 | - | 7 | 27.00 | 10.58 |
 
-## TRI-014: Collective thrust at MPC_THR_MAX in flight [controller]
+## TRI-014: Collective thrust at MPC_THR_MAX while airborne [controller]
 
 - **Severity:** medium; **suspected subsystem:** controller
 - **Count:** 4 events in 4 runs; value range 0.021-0.025 duty
@@ -359,11 +359,11 @@
 | runs/analyzer_eval/fault_latency/fault_latency_mpc_seed1 | - | 1 | 21.10 | 7.00 |
 | runs/analyzer_eval/fault_latency/fault_latency_mpc_seed2 | - | 1 | 20.63 | 6.93 |
 
-## TRI-021: PX4 failsafe flag raised in flight [PX4 failsafe]
+## TRI-021: PX4 failsafe flag raised while airborne [PX4 failsafe]
 
 - **Severity:** medium; **suspected subsystem:** PX4 failsafe
 - **Count:** 2 events in 2 runs; value range 1.000-1.000 flag
-- **First bad:** `fault_gain_baseline_ff_seed2` at PX4 t = 18.86 s (5.05 s after TAKEOFF): failsafe_flags.battery_unhealthy set in flight; log: [failsafe] Failsafe activated
+- **First bad:** `fault_gain_baseline_ff_seed2` at PX4 t = 18.86 s (5.05 s after TAKEOFF): failsafe_flags.battery_unhealthy set while airborne; log: [failsafe] Failsafe activated
 - **Repro artifact:** `runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2/px4.ulg` (run folder `runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2`, scenario fault_gain, controller baseline_ff, seed 2)
 - **Re-run:** `ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario fault_gain --controllers baseline_ff --seeds 2`
 - **Requirements:** FC-FS-001 (PASS), FC-FS-004 (PASS), FC-MODE-003 (PASS)
@@ -374,11 +374,11 @@
 | runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2 | - | 1 | 18.86 | 5.05 |
 | runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed2 | - | 1 | 19.59 | 5.09 |
 
-## TRI-022: PX4 failsafe flag raised in flight [offboard link]
+## TRI-022: PX4 failsafe flag raised while airborne [offboard link]
 
 - **Severity:** medium; **suspected subsystem:** offboard link
 - **Count:** 2 events in 2 runs; value range 1.000-1.000 flag
-- **First bad:** `link_loss_mpc_seed1` at PX4 t = 29.58 s (15.96 s after TAKEOFF): failsafe_flags.offboard_control_signal_lost set in flight; log: [failsafe] Failsafe activated
+- **First bad:** `link_loss_mpc_seed1` at PX4 t = 29.58 s (15.96 s after TAKEOFF): failsafe_flags.offboard_control_signal_lost set while airborne; log: [failsafe] Failsafe activated
 - **Repro artifact:** `runs/docker_check/runs/failsafe/link_loss_mpc_seed1/px4.ulg` (run folder `runs/docker_check/runs/failsafe/link_loss_mpc_seed1`, scenario link_loss, controller mpc, seed 1)
 - **Re-run:** `ros2 run px4_offboard_eval run_experiments --out runs/repro --scenario link_loss --controllers mpc --seeds 1`
 - **Requirements:** FC-FS-001 (PASS), FC-FS-004 (PASS), FC-MODE-003 (PASS)
@@ -419,7 +419,7 @@
 | runs/analyzer_eval/fault_thrust/fault_thrust_mpc_seed1 | - | 1 | 41.80 | 27.96 |
 | runs/analyzer_eval/fault_thrust_mild/fault_thrust_mild_baseline_ff_seed1 | - | 1 | 28.78 | 15.12 |
 
-## TRI-025: Collective thrust at MPC_THR_MAX in flight [controller]
+## TRI-025: Collective thrust at MPC_THR_MAX while airborne [controller]
 
 - **Severity:** medium; **suspected subsystem:** controller
 - **Count:** 2 events in 2 runs; value range 0.003-0.004 duty

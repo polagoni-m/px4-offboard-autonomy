@@ -12,7 +12,7 @@
   "clusters": [
    {
     "ticket": "REG-001",
-    "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+    "title": "Collective thrust at MPC_THR_MAX while airborne [controller]",
     "subsystem": "controller",
     "severity": "high",
     "status": "new",
@@ -77,7 +77,7 @@
  "tickets": [
   {
    "id": "REG-001",
-   "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+   "title": "Collective thrust at MPC_THR_MAX while airborne [controller]",
    "type": "thrust_saturation",
    "subsystem": "controller",
    "severity": "high",

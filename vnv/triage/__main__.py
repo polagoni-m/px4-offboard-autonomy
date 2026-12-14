@@ -107,7 +107,7 @@ def cmd_evaluate(a):
     report.write_text(evaluate.markdown(res, a.note or ''), os.path.join(a.out, 'eval.md'))
     report.write_json(res, os.path.join(a.out, 'eval.json'))
     with open(os.path.join(a.out, 'eval.csv'), 'w', newline='') as f:
-        w = csv.writer(f)
+        w = csv.writer(f, lineterminator='\n')
         w.writerow(['scenario', 'expected', 'runs', 'detected', 'top1', 'false_ticket_runs',
                     'other_subsystems_or_types'])
         for p in res['per_scenario']:

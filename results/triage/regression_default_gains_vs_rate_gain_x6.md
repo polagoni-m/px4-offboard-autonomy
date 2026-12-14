@@ -6,7 +6,7 @@ Release A: the 6 nominal V&V runs (runs/vnv/nominal, build 00997de, PX4 defaults
 
 | Status | Ticket | Severity | Subsystem | Title | Runs in default_gains | Runs in rate_gain_x6 | Problem report |
 |---|---|---|---|---|---|---|---|
-| new | REG-001 | high | controller | Collective thrust at MPC_THR_MAX in flight [controller] | 0/6 | 4/4 | - |
+| new | REG-001 | high | controller | Collective thrust at MPC_THR_MAX while airborne [controller] | 0/6 | 4/4 | - |
 | new | REG-002 | high | controller | Mission tracking error above 0.5 m [controller] | 0/6 | 1/4 | - |
 | new | REG-003 | high | controller | Mission tracking error above 0.5 m [controller] | 0/6 | 1/4 | - |
 | new | REG-004 | medium | controller | Sustained roll/pitch rate oscillation [controller] | 0/6 | 4/4 | - |

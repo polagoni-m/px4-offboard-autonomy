@@ -22,7 +22,7 @@
    },
    {
     "ticket": "REG-002",
-    "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+    "title": "Collective thrust at MPC_THR_MAX while airborne [controller]",
     "subsystem": "controller",
     "severity": "high",
     "status": "persisting",
@@ -72,7 +72,7 @@
    },
    {
     "ticket": "REG-007",
-    "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+    "title": "Collective thrust at MPC_THR_MAX while airborne [controller]",
     "subsystem": "controller",
     "severity": "medium",
     "status": "persisting",
@@ -142,7 +142,7 @@
    },
    {
     "ticket": "REG-014",
-    "title": "PX4 failsafe flag raised in flight [PX4 failsafe]",
+    "title": "PX4 failsafe flag raised while airborne [PX4 failsafe]",
     "subsystem": "PX4 failsafe",
     "severity": "medium",
     "status": "fixed",
@@ -339,7 +339,7 @@
   },
   {
    "id": "REG-002",
-   "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+   "title": "Collective thrust at MPC_THR_MAX while airborne [controller]",
    "type": "thrust_saturation",
    "subsystem": "controller",
    "severity": "high",
@@ -718,7 +718,7 @@
   },
   {
    "id": "REG-007",
-   "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+   "title": "Collective thrust at MPC_THR_MAX while airborne [controller]",
    "type": "thrust_saturation",
    "subsystem": "controller",
    "severity": "medium",
@@ -1229,7 +1229,7 @@
   },
   {
    "id": "REG-014",
-   "title": "PX4 failsafe flag raised in flight [PX4 failsafe]",
+   "title": "PX4 failsafe flag raised while airborne [PX4 failsafe]",
    "type": "px4_failsafe_flag",
    "subsystem": "PX4 failsafe",
    "severity": "medium",
@@ -1269,7 +1269,7 @@
     "path": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2",
     "t_first_bad_s": 18.864,
     "t_rel_s": 5.048,
-    "detail": "failsafe_flags.battery_unhealthy set in flight; log: [failsafe] Failsafe activated"
+    "detail": "failsafe_flags.battery_unhealthy set while airborne; log: [failsafe] Failsafe activated"
    },
    "repro": {
     "run_dir": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2",

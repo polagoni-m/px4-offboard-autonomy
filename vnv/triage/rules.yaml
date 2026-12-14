@@ -41,7 +41,7 @@ tracking:
   max_error_m: 0.50               # FC-TRK-002 limit
   high_min_duration_s: 0.2        # 10 status samples
 
-rates:                            # |(p, q)| from vehicle_angular_velocity, in flight
+rates:                            # |(p, q)| from vehicle_angular_velocity, while airborne
   spike_rad_s: 2.86               # CALIB: 1.5 x the largest peak (1.905 rad/s, step_baseline_ff)
                                   # in CALIB runs whose fault does not change a loop gain
   rms_window_s: 2.0

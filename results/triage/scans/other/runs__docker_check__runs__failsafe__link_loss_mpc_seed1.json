@@ -75,7 +75,7 @@
    "value": 1.0,
    "threshold": 0.0,
    "unit": "reset",
-   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "detail": "EKF2 attitude (quaternion) reset while airborne, e.g. yaw alignment",
    "source": "ulog",
    "counter": "quat_reset_counter"
   },
@@ -115,7 +115,7 @@
    "value": 1.0,
    "threshold": 0.0,
    "unit": "flag",
-   "detail": "failsafe_flags.offboard_control_signal_lost set in flight; log: [failsafe] Failsafe activated",
+   "detail": "failsafe_flags.offboard_control_signal_lost set while airborne; log: [failsafe] Failsafe activated",
    "source": "ulog",
    "flag": "offboard_control_signal_lost"
   },
@@ -160,5 +160,5 @@
   }
  ],
  "bytes_read": 10874323,
- "scan_s": 0.169
+ "scan_s": 0.16
 }

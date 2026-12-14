@@ -92,7 +92,7 @@
   },
   {
    "id": "TRI-002",
-   "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+   "title": "Collective thrust at MPC_THR_MAX while airborne [controller]",
    "type": "thrust_saturation",
    "subsystem": "controller",
    "severity": "high",
@@ -402,7 +402,7 @@
   },
   {
    "id": "TRI-006",
-   "title": "PX4 leaves OFFBOARD in flight before the node asks to land [PX4 failsafe]",
+   "title": "PX4 leaves OFFBOARD while airborne before the node asks to land [PX4 failsafe]",
    "type": "px4_mode_change",
    "subsystem": "PX4 failsafe",
    "severity": "high",
@@ -1097,7 +1097,7 @@
   },
   {
    "id": "TRI-014",
-   "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+   "title": "Collective thrust at MPC_THR_MAX while airborne [controller]",
    "type": "thrust_saturation",
    "subsystem": "controller",
    "severity": "medium",
@@ -1634,7 +1634,7 @@
   },
   {
    "id": "TRI-021",
-   "title": "PX4 failsafe flag raised in flight [PX4 failsafe]",
+   "title": "PX4 failsafe flag raised while airborne [PX4 failsafe]",
    "type": "px4_failsafe_flag",
    "subsystem": "PX4 failsafe",
    "severity": "medium",
@@ -1674,7 +1674,7 @@
     "path": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2",
     "t_first_bad_s": 18.864,
     "t_rel_s": 5.048,
-    "detail": "failsafe_flags.battery_unhealthy set in flight; log: [failsafe] Failsafe activated"
+    "detail": "failsafe_flags.battery_unhealthy set while airborne; log: [failsafe] Failsafe activated"
    },
    "repro": {
     "run_dir": "runs/analyzer_eval/fault_gain/fault_gain_baseline_ff_seed2",
@@ -1704,7 +1704,7 @@
   },
   {
    "id": "TRI-022",
-   "title": "PX4 failsafe flag raised in flight [offboard link]",
+   "title": "PX4 failsafe flag raised while airborne [offboard link]",
    "type": "px4_failsafe_flag",
    "subsystem": "offboard link",
    "severity": "medium",
@@ -1744,7 +1744,7 @@
     "path": "runs/docker_check/runs/failsafe/link_loss_mpc_seed1",
     "t_first_bad_s": 29.584,
     "t_rel_s": 15.96,
-    "detail": "failsafe_flags.offboard_control_signal_lost set in flight; log: [failsafe] Failsafe activated"
+    "detail": "failsafe_flags.offboard_control_signal_lost set while airborne; log: [failsafe] Failsafe activated"
    },
    "repro": {
     "run_dir": "runs/docker_check/runs/failsafe/link_loss_mpc_seed1",
@@ -1912,7 +1912,7 @@
   },
   {
    "id": "TRI-025",
-   "title": "Collective thrust at MPC_THR_MAX in flight [controller]",
+   "title": "Collective thrust at MPC_THR_MAX while airborne [controller]",
    "type": "thrust_saturation",
    "subsystem": "controller",
    "severity": "medium",

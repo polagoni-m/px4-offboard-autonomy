@@ -367,13 +367,13 @@ def _detect_modes(run, u, air, entries, ev, rules):
     for name, ti in onsets:
         near = [m for tm, m in msgs if abs(tm - ti) <= 1.0]
         ev.add('px4_failsafe_flag', 'medium', ti, 0.0, 1, 0, 'flag',
-               f'failsafe_flags.{name} set in flight' + (f'; log: {near[0]}' if near else ''),
+               f'failsafe_flags.{name} set while airborne' + (f'; log: {near[0]}' if near else ''),
                'ulog', subsystem=FLAG_SUBSYSTEM.get(name, 'PX4 failsafe'), flag=name)
     if not onsets:
         for tm, m in msgs:
             if parsers.in_intervals([tm], air)[0]:
                 ev.add('px4_failsafe_flag', 'medium', tm, 0.0, 1, 0, 'message',
-                       f'PX4 log message in flight: {m}', 'ulog')
+                       f'PX4 log message while airborne: {m}', 'ulog')
 
 
 def _detect_node_failsafe(run, ev):
@@ -404,14 +404,14 @@ def _detect_estimator(u, air, ev, rules, stats):
             if parsers.in_intervals([ts], air)[0]:
                 n_air += 1
                 ev.add('estimator_reset', 'high', ts, 0.0, 1, 0, 'reset',
-                       f'EKF2 {k.replace("_counter", "")} in flight', 'ulog', counter=k)
+                       f'EKF2 {k.replace("_counter", "")} while airborne', 'ulog', counter=k)
     stats['estimator_resets_in_flight'] = n_air
     va = u.get('vehicle_attitude')
     if va is not None and len(va['timestamp']):
         for ts in counter_steps(va['timestamp'] / 1e6, va['quat_reset_counter']):
             if parsers.in_intervals([ts], air)[0]:
                 ev.add('estimator_reset', 'info', ts, 0.0, 1, 0, 'reset',
-                       'EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw '
+                       'EKF2 attitude (quaternion) reset while airborne, e.g. yaw '
                        'alignment', 'ulog', counter='quat_reset_counter')
     # height / vertical velocity consistency
     ts = lp['timestamp_sample'] / 1e6 if 'timestamp_sample' in lp else t
@@ -507,7 +507,7 @@ def _detect_host_ulog(u, air, ev, rules, stats):
         stats['lpos_max_gap_s'] = _r(dt.max())
         for i in np.nonzero(big)[0]:
             ev.add('px4_log_gap', 'low', t[i], dt[i], dt[i], r['log_gap_factor'] * med, 's',
-                   f'vehicle_local_position gap of {dt[i] * 1e3:.0f} ms in flight '
+                   f'vehicle_local_position gap of {dt[i] * 1e3:.0f} ms while airborne '
                    f'(median {med * 1e3:.1f} ms): the SITL instance stalled', 'ulog')
     for tm, m in u.messages:
         if 'time jump' in m:

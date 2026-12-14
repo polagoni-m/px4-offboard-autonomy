@@ -583,7 +583,7 @@
    "type": "analyzer_tracking",
    "subsystem": "controller",
    "instances": 2,
-   "majority": "fault_thrust_mild",
+   "majority": "fault_gain",
    "majority_share": 0.5,
    "labels": {
     "fault_gain": 1,
@@ -674,7 +674,7 @@
    "type": "px4_failsafe_flag",
    "subsystem": "PX4 failsafe",
    "instances": 2,
-   "majority": "fault_thrust_mild",
+   "majority": "fault_gain",
    "majority_share": 0.5,
    "labels": {
     "fault_gain": 1,

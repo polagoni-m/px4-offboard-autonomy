@@ -88,7 +88,7 @@
    "value": 1.0,
    "threshold": 0.0,
    "unit": "reset",
-   "detail": "EKF2 attitude (quaternion) reset in flight, e.g. in-flight yaw alignment",
+   "detail": "EKF2 attitude (quaternion) reset while airborne, e.g. yaw alignment",
    "source": "ulog",
    "counter": "quat_reset_counter"
   },
@@ -129,7 +129,7 @@
    "value": 0.036,
    "threshold": 0.032,
    "unit": "s",
-   "detail": "vehicle_local_position gap of 36 ms in flight (median 8.0 ms): the SITL instance stalled",
+   "detail": "vehicle_local_position gap of 36 ms while airborne (median 8.0 ms): the SITL instance stalled",
    "source": "ulog"
   },
   {

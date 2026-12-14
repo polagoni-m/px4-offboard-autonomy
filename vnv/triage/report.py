@@ -13,14 +13,14 @@ import yaml
 MATRIX_CSV = os.path.join(REPO_ROOT, 'results', 'vnv', 'traceability_matrix.csv')
 
 TITLES = {
-    'px4_mode_change': 'PX4 leaves OFFBOARD in flight before the node asks to land',
-    'px4_failsafe_flag': 'PX4 failsafe flag raised in flight',
+    'px4_mode_change': 'PX4 leaves OFFBOARD while airborne before the node asks to land',
+    'px4_failsafe_flag': 'PX4 failsafe flag raised while airborne',
     'node_failsafe': 'Node enters a failsafe state',
-    'estimator_reset': 'EKF2 position / height reset in flight',
+    'estimator_reset': 'EKF2 position / height reset while airborne',
     'estimator_inconsistency': 'Height and vertical velocity estimate disagree',
     'setpoint_dropout': 'Offboard setpoint stream stops',
     'command_delay': 'Commands reach PX4 late (command-path delay)',
-    'thrust_saturation': 'Collective thrust at MPC_THR_MAX in flight',
+    'thrust_saturation': 'Collective thrust at MPC_THR_MAX while airborne',
     'tracking_excursion': 'Mission tracking error above 0.5 m',
     'rate_spike': 'Roll/pitch rate spike',
     'rate_oscillation': 'Sustained roll/pitch rate oscillation',
