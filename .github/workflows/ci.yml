@@ -162,6 +162,8 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
+          # Only the V&V evidence; the Docker build-record artifact cannot be extracted here.
+          pattern: vnv-*
           path: artifacts
 
       - name: Build the combined matrix
