@@ -100,8 +100,11 @@ def cluster(insts: List[Dict], distance: float = 1.5) -> List[Dict]:
 
 
 def majority(labels: List) -> object:
-    """Most frequent label; ties go to the smallest label, so the result does not depend on
-    set iteration order (string hashing is randomized per Python process)."""
+    """Return the most frequent label.
+
+    Ties go to the smallest label, so the result does not depend on set
+    iteration order (string hashing is randomized per Python process).
+    """
     return max(sorted(set(labels)), key=labels.count)
 
 
